@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('title')
-List of Shops
+    List of Shops
 @endsection
 
 @section('breadcrumb')

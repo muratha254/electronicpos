@@ -41,6 +41,8 @@
                     <i class="fa fa-id-card"></i> <span>Customer</span>
                 </a>
             </li>
+        
+
             <li>
                 <a href="{{ route('supplier.index') }}">
                     <i class="fa fa-truck"></i> <span>Supplier</span>
@@ -51,6 +53,19 @@
             <li>
                 <a href="{{ route('pembelian.index') }}">
                     <i class="fa fa-download"></i> <span>Purchase</span>
+                </a>
+            </li>
+
+
+            <li>
+                <a href="{{ route('invoice.index') }}">
+                    <i class="fa fa-file-text"></i> <span>Invoice</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ route('payment.index') }}">
+                    <i class="fa fa-credit-card"></i> <span>Payment</span>
                 </a>
             </li>
 
