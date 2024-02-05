@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('title')
-List of Memberscccccc
+List of Members
 @endsection
 
 @section('breadcrumb')

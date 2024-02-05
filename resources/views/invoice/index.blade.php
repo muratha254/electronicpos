@@ -1,8 +1,6 @@
 @extends('layouts.master')
 
-@section('title')
-    Invoice List
-@endsection
+@section('title', 'Invoice List')
 
 @section('breadcrumb')
     @parent
@@ -17,7 +15,7 @@
                 <button onclick="addForm('{{ route('invoice.store') }}')" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> Add New Invoice</button>
             </div>
             <div class="box-body table-responsive">
-                <table class="table table-stiped table-bordered table-hover">
+                <table class="table table-striped table-bordered table-hover">
                     <thead>
                         <th width="5%">#</th>
                         <th>Date</th>
@@ -33,9 +31,8 @@
         </div>
     </div>
 </div>
-<!-- visit "codeastro" for more projects! -->
 
-@includeIf('invoice.form')
+@include('invoice.form')
 @endsection
 
 @push('scripts')
@@ -57,7 +54,7 @@
                 {data: 'number'},
                 {data: 'supplier_id'},
                 {data: 'total'},
-                {data: 'total'},
+                {data: 'total'}, // This column is repeated; consider adjusting it
                 {data: 'status'},
                 {data: 'aksi', searchable: false, sortable: false},
             ]
