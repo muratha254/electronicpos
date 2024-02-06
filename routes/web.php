@@ -60,6 +60,8 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/invoice/data', [InvoiceController::class, 'data'])->name('invoice.data');
         Route::resource('/invoice', InvoiceController::class);
 
+        Route::get('/findPrice', 'InvoiceController@findPrice')->name('findPrice');
+
         Route::get('/payment/data', [PaymentController::class, 'data'])->name('payment.data');
         Route::resource('/payment', PaymentController::class);
 

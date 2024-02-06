@@ -1,123 +1,114 @@
 @extends('layouts.master')
 
-@section('title', 'Invoice List')
+@section('title')
+    Invoice
+@endsection
 
 @section('breadcrumb')
     @parent
-    <li class="active">Invoice List</li>
+    <li class="active">Invoice</li>
 @endsection
 
 @section('content')
-<div class="row">
-    <div class="col-lg-12">
-        <div class="box">
-            <div class="box-header with-border">
-                <button onclick="addForm('{{ route('invoice.store') }}')" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> Add New Invoice</button>
+<main class="app-content">
+        <div class="app-title">
+            <div>
+                <h1><i class="fa fa-th-list"></i> Invoices Table</h1>
             </div>
-            <div class="box-body table-responsive">
-                <table class="table table-striped table-bordered table-hover">
-                    <thead>
-                        <th width="5%">#</th>
-                        <th>Date</th>
-                        <th>Number</th>
-                        <th>Supplier</th>
-                        <th>Total</th>
-                        <th>Balance</th>
-                        <th>Status</th>
-                        <th width="15%"><i class="fa fa-cog"></i></th>
-                    </thead>
-                </table>
+            <ul class="app-breadcrumb breadcrumb side">
+                <li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
+                <li class="breadcrumb-item">Invoice</li>
+                <li class="breadcrumb-item active"><a href="#">Invoice Table</a></li>
+            </ul>
+        </div>
+        <div class="">
+            <a class="btn btn-primary" href="{{route('invoice.create')}}"><i class="fa fa-plus"></i> Create New Invoice</a>
+        </div>
+
+        <div class="row mt-2">
+            <div class="col-md-12">
+                <div class="tile">
+                    <div class="tile-body">
+                        <table class="table table-hover table-bordered" id="sampleTable">
+                            <thead>
+                            <tr>
+                                <th>Invoice ID </th>
+                                <th>Customer Name </th>
+                                <th>Date </th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+                             <tbody>
+
+                             @foreach($invoices as $invoice)
+                                 <tr>
+                                     <td>{{1000+$invoice->id}}</td>
+                                     <td>{{$invoice->customer->name}}</td>
+                                     <td>{{$invoice->created_at->format('Y-m-d')}}</td>
+                                     <td>
+                                         <a class="btn btn-primary btn-sm" href="{{route('invoice.show', $invoice->id)}}"><i class="fa fa-eye" ></i></a>
+                                         <a class="btn btn-info btn-sm" href="{{route('invoice.edit', $invoice->id)}}"><i class="fa fa-edit" ></i></a>
+
+                                         <button class="btn btn-danger btn-sm waves-effect" type="submit" onclick="deleteTag({{ $invoice->id }})">
+                                             <i class="fa fa-trash"></i>
+                                         </button>
+                                         <form id="delete-form-{{ $invoice->id }}" action="{{ route('invoice.destroy',$invoice->id) }}" method="POST" style="display: none;">
+                                             @csrf
+                                             @method('DELETE')
+                                         </form>
+                                     </td>
+                                 </tr>
+                             @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</div>
+    </main>
+<!-- visit "codeastro" for more projects! -->
 
-@include('invoice.form')
 @endsection
 
 @push('scripts')
-<script>
-    let table;
-
-    $(function () {
-        table = $('.table').DataTable({
-            responsive: true,
-            processing: true,
-            serverSide: true,
-            autoWidth: false,
-            ajax: {
-                url: '{{ route('invoice.data') }}',
-            },
-            columns: [
-                {data: 'DT_RowIndex', searchable: false, sortable: false},
-                {data: 'date'},
-                {data: 'number'},
-                {data: 'supplier_id'},
-                {data: 'total'},
-                {data: 'total'}, // This column is repeated; consider adjusting it
-                {data: 'status'},
-                {data: 'aksi', searchable: false, sortable: false},
-            ]
-        });
-
-        $('#modal-form').validator().on('submit', function (e) {
-            if (! e.preventDefault()) {
-                $.post($('#modal-form form').attr('action'), $('#modal-form form').serialize())
-                    .done((response) => {
-                        $('#modal-form').modal('hide');
-                        table.ajax.reload();
-                    })
-                    .fail((errors) => {
-                        alert('Unable to save data');
-                        return;
-                    });
-            }
-        });
-    });
-
-    function addForm(url) {
-        $('#modal-form').modal('show');
-        $('#modal-form .modal-title').text('Add invoice');
-
-        $('#modal-form form')[0].reset();
-        $('#modal-form form').attr('action', url);
-        $('#modal-form [name=_method]').val('post');
-        $('#modal-form [name=nama_invoice]').focus();
-    }
-
-    function editForm(url) {
-        $('#modal-form').modal('show');
-        $('#modal-form .modal-title').text('Edit Category');
-
-        $('#modal-form form')[0].reset();
-        $('#modal-form form').attr('action', url);
-        $('#modal-form [name=_method]').val('put');
-        $('#modal-form [name=nama_invoice]').focus();
-
-        $.get(url)
-            .done((response) => {
-                $('#modal-form [name=nama_invoice]').val(response.nama_invoice);
+<script type="text/javascript" src="{{asset('/')}}js/plugins/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="{{asset('/')}}js/plugins/dataTables.bootstrap.min.js"></script>
+    <script type="text/javascript">$('#sampleTable').DataTable();</script>
+    <script src="https://unpkg.com/sweetalert2@7.19.1/dist/sweetalert2.all.js"></script>
+    <script type="text/javascript">
+        function deleteTag(id) {
+            swal({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, cancel!',
+                confirmButtonClass: 'btn btn-success',
+                cancelButtonClass: 'btn btn-danger',
+                buttonsStyling: false,
+                reverseButtons: true
+            }).then((result) => {
+                if (result.value) {
+                    event.preventDefault();
+                    document.getElementById('delete-form-'+id).submit();
+                } else if (
+                    // Read more about handling dismissals
+                    result.dismiss === swal.DismissReason.cancel
+                ) {
+                    swal(
+                        'Cancelled',
+                        'Your data is safe :)',
+                        'error'
+                    )
+                }
             })
-            .fail((errors) => {
-                alert('Unable to display data');
-                return;
-            });
-    }
-
-    function deleteData(url) {
-        if (confirm('Are you sure you want to delete selected data?')) {
-            $.post(url, {
-                    '_token': $('[name=csrf-token]').attr('content'),
-                    '_method': 'delete'
-                })
-                .done((response) => {
-                    table.ajax.reload();
-                })
-                .fail((errors) => {
-                    alert('Cannot delete data');
-                    return;
-                });
         }
-    }
-</script>
+    </script>
 @endpush
+
+
+
+

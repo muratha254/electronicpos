@@ -2,80 +2,180 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Invoice;
+use App\Models\Produk;
+use App\Models\Sale;
 use App\Models\Supplier;
-use DataTables;
+use App\Models\Invoice;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class InvoiceController extends Controller
 {
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+
+
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
+
     public function index()
     {
-        // Assuming you have a Supplier model
-        $supplier = Supplier::all()->pluck('nama', 'id_supplier');
-
-        return view('invoice.index', compact('suppliers'));
+        $invoices = Invoice::all();
+        return view('invoice.index', compact('invoices'));
     }
 
-    public function data()
-    {
-        $invoices = Invoice::orderBy('id', 'desc')->get();
-
-        return Datatables::of($invoices)
-            ->addIndexColumn()
-            ->addColumn('supplier_id', function ($invoice) {
-                return '<span class="label label-success">' . $invoice->supplier_id . '</span>';
-            })
-            ->addColumn('aksi', function ($invoice) {
-                return '
-                    <div class="btn-group">
-                        <button type="button" onclick="editForm(`' . route('invoice.update', $invoice->id) . '`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-pencil"></i></button>
-                        <button type="button" onclick="deleteData(`' . route('invoice.destroy', $invoice->id) . '`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
-                    </div>
-                ';
-            })
-            ->rawColumns(['aksi', 'supplier_id'])
-            ->make(true);
-    }
-
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
     public function create()
     {
-        // Add any necessary code for the create view here
+        $suppliers = Supplier::all();
+        $products = Produk::all();
+        return view('invoice.create', compact('suppliers','products'));
     }
 
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
     public function store(Request $request)
     {
-        $invoice = Invoice::create($request->all());
+        $request->validate([
 
-        return response()->json('Data saved successfully', 200);
+            'supplier_id' => 'required',
+            'product_id' => 'required',
+            'qty' => 'required',
+            'price' => 'required',
+            'dis' => 'required',
+            'amount' => 'required',
+        ]);
+
+        $invoice = new Invoice();
+        $invoice->supplier_id = $request->supplier_id;
+        $invoice->total = 1000;
+        $invoice->save();
+
+        foreach ( $request->product_id as $key => $product_id){
+            $sale = new Sale();
+            $sale->qty = $request->qty[$key];
+            $sale->price = $request->price[$key];
+            $sale->dis = $request->dis[$key];
+            $sale->amount = $request->amount[$key];
+            $sale->product_id = $request->product_id[$key];
+            $sale->invoice_id = $invoice->id;
+            $sale->save();
+
+
+         }
+
+         return redirect('invoice/'.$invoice->id)->with('message','Invoice created Successfully');
+
+
+
+
     }
 
+    public function findPrice(Request $request){
+        $data = DB::table('products')->select('sales_price')->where('id', $request->id)->first();
+        return response()->json($data);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
     public function show($id)
     {
-        $invoice = Invoice::find($id);
+        $invoice = Invoice::findOrFail($id);
+        $sales = Sale::where('invoice_id', $id)->get();
+        return view('invoice.show', compact('invoice','sales'));
 
-        return response()->json($invoice);
     }
 
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
     public function edit($id)
     {
-        // Add any necessary code for the edit view here
+        $suppliers = Supplier::all();
+        $products = Product::orderBy('id', 'DESC')->get();
+        $invoice = Invoice::findOrFail($id);
+        $sales = Sale::where('invoice_id', $id)->get();
+        return view('invoice.edit', compact('suppliers','products','invoice','sales'));
     }
 
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
     public function update(Request $request, $id)
     {
-        // Validate and update your data
-        $invoice = Invoice::find($id);
-        $invoice->update();
+        $request->validate([
 
-        return response()->json('Data saved successfully', 200);
+        'supplier_id' => 'required',
+        'product_id' => 'required',
+        'qty' => 'required',
+        'price' => 'required',
+        'dis' => 'required',
+        'amount' => 'required',
+    ]);
+
+        $invoice = Invoice::findOrFail($id);
+        $invoice->supplier_id = $request->supplier_id;
+        $invoice->total = 1000;
+        $invoice->save();
+
+        Sale::where('invoice_id', $id)->delete();
+
+        foreach ( $request->product_id as $key => $product_id){
+            $sale = new Sale();
+            $sale->qty = $request->qty[$key];
+            $sale->price = $request->price[$key];
+            $sale->dis = $request->dis[$key];
+            $sale->amount = $request->amount[$key];
+            $sale->product_id = $request->product_id[$key];
+            $sale->invoice_id = $invoice->id;
+            $sale->save();
+
+
+        }
+
+         return redirect('invoice/'.$invoice->id)->with('message','invoice created Successfully');
+
+
     }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
 
     public function destroy($id)
     {
-        $invoice = Invoice::find($id);
+        Sales::where('invoice_id', $id)->delete();
+        $invoice = Invoice::findOrFail($id);
         $invoice->delete();
+        return redirect()->back();
 
-        return response(null, 204);
     }
 }

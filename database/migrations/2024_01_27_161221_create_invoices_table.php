@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
 
 class CreateInvoicesTable extends Migration
 {
@@ -14,20 +14,10 @@ class CreateInvoicesTable extends Migration
     public function up()
     {
         Schema::create('invoices', function (Blueprint $table) {
-            $table->id();
-            $table->string('uniqid')->nullable();
-            $table->string('number')->nullable();
-            $table->date('date')->nullable();
-            $table->date('due_date')->nullable();
-            $table->string('terms')->nullable();
-            $table->double('subtotal')->nullable();
-            $table->string('discount')->nullable();
-            $table->string('tax')->nullable();
-            $table->double('total')->nullable();
-            $table->string('status')->nullable();
+            $table->bigIncrements('id');
+            $table->string('total');
+            $table->integer('id_supplier');
 
-            $table->foreignId('supplier_id')->nullable();
-            $table->foreignId('user_id')->nullable();
             $table->timestamps();
         });
     }
