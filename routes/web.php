@@ -78,6 +78,9 @@ Route::group(['middleware' => 'auth'], function () {
         Route::resource('/pembelian_detail', PembelianDetailController::class)
             ->except('create', 'show', 'edit');
 
+        Route::resource('/payment_detail', PaymentController::class)
+        ->except('create', 'show', 'edit');
+
         Route::get('/penjualan/data', [PenjualanController::class, 'data'])->name('penjualan.data');
         Route::get('//penjualan/data/{awal}/{akhir}', [LaporanController::class, 'data'])->name('/penjualan.data');
         Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');

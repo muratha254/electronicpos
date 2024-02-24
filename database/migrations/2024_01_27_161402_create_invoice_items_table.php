@@ -15,19 +15,14 @@ class CreateInvoiceItemsTable extends Migration
     {
         Schema::create('invoice_items', function (Blueprint $table) {
             $table->id();
-            $table->string('document')->nullable();
-            $table->integer('document_id')->nullable();
             $table->string('uniqid')->nullable();
-            $table->double('tax_amount')->nullable();
-            $table->string('description')->nullable();
             $table->double('quantity')->nullable();
-            $table->double('unit')->nullable();
             $table->double('amount')->nullable();
             $table->double('discount')->nullable();
-            $table->string('status')->nullable();
+            $table->double('balance')->nullable();
 
             $table->foreignId('produk_id')->nullable();
-            $table->foreignId('user_id')->nullable();
+            $table->foreignId('supplier_id')->nullable();
             $table->timestamps();
         });
     }

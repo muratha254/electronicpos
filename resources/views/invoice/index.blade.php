@@ -1,114 +1,242 @@
 @extends('layouts.master')
 
 @section('title')
-    Invoice
+    Invoice list
 @endsection
 
 @section('breadcrumb')
     @parent
-    <li class="active">Invoice</li>
+    <li class="active">Invoice List</li>
 @endsection
+@push('css')
+    <link rel="stylesheet" href="{{ asset('/AdminLTE-2/bower_components/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css') }}">
+@endpush
 
 @section('content')
-<main class="app-content">
-        <div class="app-title">
-            <div>
-                <h1><i class="fa fa-th-list"></i> Invoices Table</h1>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="box">
+            <div class="box-header with-border">
+                 <button onclick="updatePeriode()" class="btn btn-primary btn-flat"><i class="fa fa-plus-circle"></i> Search By Date</button>
+                  <button class="btn btn-warning btn-flat" id="printButton">Print invoice</button>
             </div>
-            <ul class="app-breadcrumb breadcrumb side">
-                <li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
-                <li class="breadcrumb-item">Invoice</li>
-                <li class="breadcrumb-item active"><a href="#">Invoice Table</a></li>
-            </ul>
-        </div>
-        <div class="">
-            <a class="btn btn-primary" href="{{route('invoice.create')}}"><i class="fa fa-plus"></i> Create New Invoice</a>
-        </div>
-
-        <div class="row mt-2">
-            <div class="col-md-12">
-                <div class="tile">
-                    <div class="tile-body">
-                        <table class="table table-hover table-bordered" id="sampleTable">
-                            <thead>
+            <div class="box-body table-responsive">
+                <table id="yourDataTable" border="3" class="table table-stiped table-bordered table-pembelian table-hover">
+                    <thead>
+                        <th width="5%">#</th>
+                        <th>Date</th>
+                        <th>Supplier</th>
+                        <th>Quantity</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                        <th width="15%"><i class="fa fa-cog"></i></th>
+                    </thead>
+                     <tfoot>
                             <tr>
-                                <th>Invoice ID </th>
-                                <th>Customer Name </th>
-                                <th>Date </th>
-                                <th>Action</th>
+                                <th colspan="5">Total Amount</th>
+                                <th id="totalBayar"></th>
+                                <th></th>
+                                <th></th>
                             </tr>
-                            </thead>
-                             <tbody>
-
-                             @foreach($invoices as $invoice)
-                                 <tr>
-                                     <td>{{1000+$invoice->id}}</td>
-                                     <td>{{$invoice->customer->name}}</td>
-                                     <td>{{$invoice->created_at->format('Y-m-d')}}</td>
-                                     <td>
-                                         <a class="btn btn-primary btn-sm" href="{{route('invoice.show', $invoice->id)}}"><i class="fa fa-eye" ></i></a>
-                                         <a class="btn btn-info btn-sm" href="{{route('invoice.edit', $invoice->id)}}"><i class="fa fa-edit" ></i></a>
-
-                                         <button class="btn btn-danger btn-sm waves-effect" type="submit" onclick="deleteTag({{ $invoice->id }})">
-                                             <i class="fa fa-trash"></i>
-                                         </button>
-                                         <form id="delete-form-{{ $invoice->id }}" action="{{ route('invoice.destroy',$invoice->id) }}" method="POST" style="display: none;">
-                                             @csrf
-                                             @method('DELETE')
-                                         </form>
-                                     </td>
-                                 </tr>
-                             @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                        </tfoot>
+                </table>
             </div>
         </div>
-    </main>
+    </div>
+</div>
 <!-- visit "codeastro" for more projects! -->
-
+@includeIf('invoice.supplier')
+@includeIf('invoice.detail')
 @endsection
 
 @push('scripts')
-<script type="text/javascript" src="{{asset('/')}}js/plugins/jquery.dataTables.min.js"></script>
-    <script type="text/javascript" src="{{asset('/')}}js/plugins/dataTables.bootstrap.min.js"></script>
-    <script type="text/javascript">$('#sampleTable').DataTable();</script>
-    <script src="https://unpkg.com/sweetalert2@7.19.1/dist/sweetalert2.all.js"></script>
-    <script type="text/javascript">
-        function deleteTag(id) {
-            swal({
-                title: 'Are you sure?',
-                text: "You won't be able to revert this!",
-                type: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'No, cancel!',
-                confirmButtonClass: 'btn btn-success',
-                cancelButtonClass: 'btn btn-danger',
-                buttonsStyling: false,
-                reverseButtons: true
-            }).then((result) => {
-                if (result.value) {
-                    event.preventDefault();
-                    document.getElementById('delete-form-'+id).submit();
-                } else if (
-                    // Read more about handling dismissals
-                    result.dismiss === swal.DismissReason.cancel
-                ) {
-                    swal(
-                        'Cancelled',
-                        'Your data is safe :)',
-                        'error'
-                    )
-                }
-            })
+ <script src="{{ asset('/AdminLTE-2/bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js') }}"></script>
+
+<script>
+    let table, table1;
+    let formattedTotalBayar;
+
+    $(function () {
+        table = $('.table-pembelian').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            autoWidth: false,
+            ajax: {
+                    url: '{{ route('pembelian.data') }}',
+                    data: function (d) {
+                        d.start_date = $('#start_date').val();
+                        d.end_date = $('#end_date').val();
+                    },
+                },
+
+            columns: [
+                {data: 'DT_RowIndex', searchable: false, sortable: false},
+               // {data: 'purchasedate2'},
+               {data: 'purchasedate2',
+               render: function (data, type, row) {
+        // Format the date to display only the date portion
+        if (type === 'display' || type === 'filter') {
+            return moment(data).format('DD/MM/YYYY');
         }
-    </script>
+        return data;
+    }
+
+
+
+
+           },
+                {data: 'supplier'},
+                {data: 'total_item'},
+                {data: 'total_harga'},
+                {data: 'diskon'},
+                {data: 'bayar'},
+                {data: 'aksi', searchable: false, sortable: false},
+            ],
+            footerCallback: function (row, data, start, end, display) {
+                    var api = this.api(), data;
+                    // Convert the bayar column data to floats for summation
+                    var intVal = function (i) {
+                        return typeof i === 'string' ?
+                            i.replace(/[^\d.-]/g, '') * 1 :
+                            typeof i === 'number' ?
+                            i : 0;
+                    };
+                    // Total over all pages
+                    totalBayar = api
+                        .column(6) // Index of the bayar column
+                        .data()
+                        .reduce(function (a, b) {
+                            // Handle non-numeric values
+                            var numA = intVal(a);
+                            var numB = intVal(b);
+                            if (!isNaN(numA) && !isNaN(numB)) {
+                                return numA + numB;
+                            } else if (!isNaN(numA)) {
+                                return numA;
+                            } else if (!isNaN(numB)) {
+                                return numB;
+                            } else {
+                                return 0;
+                            }
+                        }, 0);
+
+                    // Update the total bayar cell in the footer
+                    // Assuming totalBayar is a number
+                  formattedTotalBayar = totalBayar.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+            $('#totalBayar').html('Ksh ' + formattedTotalBayar);
+                }
+        });
+
+        $('.table-supplier').DataTable();
+        table1 = $('.table-detail').DataTable({
+            processing: true,
+            bSort: false,
+            dom: 'Brt',
+            columns: [
+                {data: 'DT_RowIndex', searchable: false, sortable: false},
+                {data: 'kode_produk'},
+                {data: 'nama_produk'},
+                {data: 'harga_beli'},
+                {data: 'jumlah'},
+                {data: 'subtotal'},
+            ]
+        });
+        $('.datepicker').datepicker({
+                format: 'yyyy-mm-dd',
+                autoclose: true
+            });
+    });
+
+    function addForm() {
+        $('#modal-supplier').modal('show');
+    }
+
+    function showDetail(url) {
+        $('#modal-detail').modal('show');
+
+        table1.ajax.url(url);
+        table1.ajax.reload();
+    }
+
+    function deleteData(url) {
+        if (confirm('Are you sure you want to delete selected data?')) {
+            $.post(url, {
+                    '_token': $('[name=csrf-token]').attr('content'),
+                    '_method': 'delete'
+                })
+                .done((response) => {
+                    table.ajax.reload();
+                })
+                .fail((errors) => {
+                    alert('Unable to delete data');
+                    return;
+                });
+        }
+    }
+    function updatePeriode() {
+            $('#modal-form').modal('show');
+        }
+
+        $('#printButton').on('click', function () {
+        var dataTable = $('#yourDataTable').DataTable();
+        if (dataTable.data().any()) {
+            var data = dataTable.rows().data().toArray();
+            var filteredData = data.map(function (row) {
+                return [
+                    row.DT_RowIndex,
+                    row.supplier,
+                    row.total_item,
+                    row.total_harga,
+                    row.diskon,
+                    
+                    row.bayar,
+                ];
+            });
+
+            var tableHtml = '<table border="1" style="border-collapse: collapse;">';
+            tableHtml += '<thead><tr><th>#</th><th>Supplier</th><th>Quantity</th><th>Total Price</th><th>Discount</th><th>Total Pay</th></tr></thead>';
+            tableHtml += '<tbody>';
+
+            filteredData.forEach(function (row) {
+                tableHtml += '<tr>';
+                row.forEach(function (cell) {
+                    tableHtml += '<td>' + cell + '</td>';
+                });
+                tableHtml += '</tr>';
+            });
+
+            tableHtml += '</tbody>';
+            // Append the footer section
+            tableHtml += '<tfoot><tr><th colspan="5">Total Purchases</th><th>Ksh ' + formattedTotalBayar + '</th></tr></tfoot>';
+            tableHtml += '</table>';
+            
+          
+
+
+            var printWindow = window.open('', '_target');
+            printWindow.document.write('<html><head><title>PURCHASE LIST</title></head><body>');
+            var imagePath = '{{ asset('images/utamaduni.png') }}';
+           var startDate = $('#start_date').val();
+            var endDate = $('#end_date').val();
+            
+            printWindow.document.write('<div style="display: inline-block;margin: 20px;">');
+            printWindow.document.write('<img src="' + imagePath + '" style="width: 60px; height: 60px;" alt="Example Image">');
+            printWindow.document.write('<h2 style="display: inline-block; margin-left: 10px;">UTAMADUNI CRAFT CENTER</h2>');
+            printWindow.document.write('</div>');
+             printWindow.document.write('</br>');
+            printWindow.document.write('<div style="display: inline-block;">');
+            printWindow.document.write('<p>Start Date: ' + startDate + '</p> <p>End Date: ' + endDate + '</p>');
+           // printWindow.document.write('<p>End Date: ' + endDate + '</p>');
+            printWindow.document.write('</div>');
+            //printWindow.document.write('');
+            printWindow.document.write(tableHtml);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        } else {
+            alert('No data available to print.');
+        }
+    });
+</script>
 @endpush
-
-
-
-

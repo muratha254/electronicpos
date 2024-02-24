@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Pembelian;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\PembelianDetail;
 use App\Models\Produk;
 use App\Models\Supplier;
@@ -84,6 +86,7 @@ class PembelianController extends Controller
     public function create($id)
     {
         $purchasedate2 = Carbon::parse(request('purchasedate2'));
+
         $pembelian = new Pembelian();
         $pembelian->id_supplier = $id;
         $pembelian->total_item  = 0;
@@ -101,6 +104,7 @@ class PembelianController extends Controller
 
     public function store(Request $request)
     {
+
         $pembelian = Pembelian::findOrFail($request->id_pembelian);
         $pembelian->total_item = $request->total_item;
         $pembelian->total_harga = $request->total;
@@ -109,12 +113,28 @@ class PembelianController extends Controller
         $pembelian->purchasedate2 = $request->purchasedate2;
         $pembelian->update();
 
+        $invoice = Invoice::create([
+            'id_supplier'=>$pembelian->id_supplier,
+            'total'=>$request->total,
+        ]);
+
         $detail = PembelianDetail::where('id_pembelian', $pembelian->id_pembelian)->get();
         foreach ($detail as $item) {
+
             $produk = Produk::find($item->id_produk);
             $produk->stok += $item->jumlah;
             $produk->update();
+
+            $invoiceItem = InvoiceItem::create([
+                'uniqid'=>1,
+                'quantity'=>$item->jumlah,
+                'amount'=>$item->harga_beli,
+                'status'=>'Not paid',
+                'produk_id'=>$item->id_produk,
+                'supplier_id'=>$pembelian->id_supplier,
+            ]);
         }
+
 
         return redirect()->route('pembelian.index');
     }

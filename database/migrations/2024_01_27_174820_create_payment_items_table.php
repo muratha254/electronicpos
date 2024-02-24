@@ -15,13 +15,12 @@ class CreatePaymentItemsTable extends Migration
     {
         Schema::create('payment_items', function (Blueprint $table) {
             $table->id();
-            $table->string('document')->nullable();
-            $table->integer('document_id')->nullable();
             $table->string('narrative')->nullable();
             $table->double('amount')->nullable();
+            $table->double('balance')->nullable();
 
             $table->foreignId('payment_id')->nullable();
-            $table->foreignId('user_id')->nullable();
+            $table->foreignId('invoice_id')->nullable();
             $table->timestamps();
         });
     }
