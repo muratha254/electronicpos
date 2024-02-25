@@ -39,48 +39,48 @@ class PembelianController extends Controller
         $query = Pembelian::orderBy('id_pembelian', 'desc');
 
 
-    // Date Filtering
-    if ($request->filled('start_date')) {
-        $query->whereDate('purchasedate2', '>=', $request->input('start_date'));
-    }
+        // Date Filtering
+        if ($request->filled('start_date')) {
+            $query->whereDate('purchasedate2', '>=', $request->input('start_date'));
+        }
 
-    if ($request->filled('end_date')) {
-        $query->whereDate('purchasedate2', '<=', $request->input('end_date'));
-    }
+        if ($request->filled('end_date')) {
+            $query->whereDate('purchasedate2', '<=', $request->input('end_date'));
+        }
 
-    $pembelian = $query->get();
+        $pembelian = $query->get();
 
-        return datatables()
-            ->of($pembelian)
-            ->addIndexColumn()
-            ->addColumn('total_item', function ($pembelian) {
-                return format_uang($pembelian->total_item);
-            })
-            ->addColumn('total_harga', function ($pembelian) {
-                return 'Ksh '. format_uang($pembelian->total_harga);
-            })
-            ->addColumn('bayar', function ($pembelian) {
-                return 'Ksh '. format_uang($pembelian->bayar);
-            })
-            ->addColumn('tanggal', function ($pembelian) {
-                return tanggal_indonesia($pembelian->created_at, false);
-            })
-            ->addColumn('supplier', function ($pembelian) {
-                return $pembelian->supplier->nama;
-            })
-            ->editColumn('diskon', function ($pembelian) {
-                return $pembelian->diskon . '%';
-            })
-            ->addColumn('aksi', function ($pembelian) {
-                return '
-                <div class="btn-group">
-                    <button onclick="showDetail(`'. route('pembelian.show', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-eye"></i></button>
-                    <button onclick="deleteData(`'. route('pembelian.destroy', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
-                </div>
-                ';
-            })
-            ->rawColumns(['aksi'])
-            ->make(true);
+            return datatables()
+                ->of($pembelian)
+                ->addIndexColumn()
+                ->addColumn('total_item', function ($pembelian) {
+                    return format_uang($pembelian->total_item);
+                })
+                ->addColumn('total_harga', function ($pembelian) {
+                    return 'Ksh '. format_uang($pembelian->total_harga);
+                })
+                ->addColumn('bayar', function ($pembelian) {
+                    return 'Ksh '. format_uang($pembelian->bayar);
+                })
+                ->addColumn('tanggal', function ($pembelian) {
+                    return tanggal_indonesia($pembelian->created_at, false);
+                })
+                ->addColumn('supplier', function ($pembelian) {
+                    return $pembelian->supplier->nama;
+                })
+                ->editColumn('diskon', function ($pembelian) {
+                    return $pembelian->diskon . '%';
+                })
+                ->addColumn('aksi', function ($pembelian) {
+                    return '
+                    <div class="btn-group">
+                        <button onclick="showDetail(`'. route('pembelian.show', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-eye"></i></button>
+                        <button onclick="deleteData(`'. route('pembelian.destroy', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
+                    </div>
+                    ';
+                })
+                ->rawColumns(['aksi'])
+                ->make(true);
     }
 
     public function create($id)
@@ -119,6 +119,7 @@ class PembelianController extends Controller
         ]);
 
         $detail = PembelianDetail::where('id_pembelian', $pembelian->id_pembelian)->get();
+
         foreach ($detail as $item) {
 
             $produk = Produk::find($item->id_produk);
@@ -126,12 +127,13 @@ class PembelianController extends Controller
             $produk->update();
 
             $invoiceItem = InvoiceItem::create([
-                'uniqid'=>1,
+                'uniqid'=>uniqid(),
                 'quantity'=>$item->jumlah,
                 'amount'=>$item->harga_beli,
                 'status'=>'Not paid',
                 'produk_id'=>$item->id_produk,
                 'supplier_id'=>$pembelian->id_supplier,
+                'invoice_id'=>$invoice->id,
             ]);
         }
 

@@ -16,6 +16,7 @@ class CreateInvoiceItemsTable extends Migration
         Schema::create('invoice_items', function (Blueprint $table) {
             $table->id();
             $table->string('uniqid')->nullable();
+            $table->string('status')->nullable();
             $table->double('quantity')->nullable();
             $table->double('amount')->nullable();
             $table->double('discount')->nullable();
@@ -23,6 +24,7 @@ class CreateInvoiceItemsTable extends Migration
 
             $table->foreignId('produk_id')->nullable();
             $table->foreignId('supplier_id')->nullable();
+            $table->foreignId('invoice_id')->nullable();
             $table->timestamps();
         });
     }

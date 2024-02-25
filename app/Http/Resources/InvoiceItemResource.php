@@ -16,24 +16,17 @@ class InvoiceItemResource extends JsonResource
     {
         return [
             'id' =>$this->id,
-            'document'=>$this->document,
-            'document_id'=>$this->document_id,
             'uniqid'=>$this->uniqid,
             'produk_id'=>$this->produk_id,
-            'tax_amount'=>round($this->tax_amount,2),
-            'display_tax_amount'=>number_format($this->tax_amount,2),
-            'description'=>$this->description,
             'quantity'=>$this->quantity,
-            'unit'=>$this->unit,
-            'display_unit'=>number_format($this->unit,2),
-            'subtotal'=>round($this->unit * $this->quantity,2),
             'amount'=>round($this->amount,2),
             'display_amount'=>number_format($this->amount,2),
             'discount'=>round($this->discount,2),
             'display_discount'=>number_format($this->discount,2),
             'status'=>$this->status,
-            'product'=> $this->product,
+            'produk'=> $this->produk,
             'createdBy'=>$this->createdBy,
+            'invoice'=>$this->invoice
         ];
     }
 }

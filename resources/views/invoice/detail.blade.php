@@ -10,11 +10,13 @@
                 <table class="table table-striped table-bordered table-detail">
                     <thead>
                         <th width="5%">#</th>
+                        <th>Item</th>
                         <th>Code</th>
-                        <th>Name</th>
-                        <th>Price</th>
+                        <th>Uniqid</th>
+                        <th>Status</th>
                         <th>Quantity</th>
-                        <th>Subtotal</th>
+                        <th>Amount</th>
+                        <th>Balance</th>
                     </thead>
                 </table>
             </div>

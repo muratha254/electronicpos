@@ -12,5 +12,9 @@ class Invoice extends Model
         'total'
     ];
 
+    public function supplier(){
+        return $this->hasOne('App\Models\Supplier', 'id_supplier', 'id_supplier');
+    }
+
 
 }

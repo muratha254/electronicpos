@@ -6,6 +6,7 @@ use App\Http\Requests\StoreInvoiceItemRequest;
 use App\Http\Requests\UpdateInvoiceItemRequest;
 use App\Models\InvoiceItem;
 
+
 class InvoiceItemController extends Controller
 {
     /**

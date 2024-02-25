@@ -8,26 +8,28 @@ use Illuminate\Database\Eloquent\Model;
 class InvoiceItem extends Model
 {
     use HasFactory;
-    protected $fillable=[
-        'document', 
-        'document_id', 
+    protected $fillable=[ 
         'uniqid', 
         'produk_id', 
-        'tax_amount', 
-        'description', 
         'quantity', 
-        'unit', 
         'amount', 
-        'discount', 
         'status', 
-        'user_id'
+        'user_id',
+        'supplier_id',
+        'invoice_id'
     ];
 
-    public function product(){
-        return $this->hasOne('App\Models\Produk', 'id', 'produk_id');
+    public function produk()
+    {
+        return $this->belongsTo(Produk::class, 'produk_id', 'id_produk');
     }
+    
 
     public function createdBy(){
         return $this->hasOne('App\Models\User', 'id', 'user_id');
+    }
+
+    public function invoice(){
+        return $this->hasOne('App\Models\Invoice', 'id', 'invoice_id');
     }
 }
