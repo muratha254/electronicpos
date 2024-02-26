@@ -16,6 +16,7 @@ use App\Http\Controllers\{
     UserController,
     ShopController,
     PaymentController,
+    PaymentItemController,
     InvoiceController
 };
 use Illuminate\Support\Facades\Route;
@@ -64,6 +65,14 @@ Route::group(['middleware' => 'auth'], function () {
 
         Route::get('/payment/data', [PaymentController::class, 'data'])->name('payment.data');
         Route::resource('/payment', PaymentController::class);
+        Route::get('/payment/{id}/create', [PaymentController::class, 'create'])->name('payment.create');
+        Route::resource('/payment', PaymentController::class)
+            ->except('create');
+
+        Route::get('/payment_detail/{id}/data', [PaymentItemController::class, 'data'])->name('payment_detail.data');
+        Route::get('/payment_detail/loadform/{diskon}/{total}', [PaymentItemController::class, 'loadForm'])->name('payment_detail.load_form');
+        Route::resource('/payment_detail', PaymentItemController::class)
+            ->except('create', 'show', 'edit');
 
         Route::get('/pengeluaran/data', [PengeluaranController::class, 'data'])->name('pengeluaran.data');
         Route::resource('/pengeluaran', PengeluaranController::class);
