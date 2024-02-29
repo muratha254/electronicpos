@@ -18,15 +18,12 @@ class CreatePaymentsTable extends Migration
             $table->string('type')->nullable();
             $table->double('amount')->nullable();
             $table->date('date')->nullable();
-            $table->string('mode')->nullable();
             $table->string('reference_number')->nullable();
             $table->text('notes')->nullable();
-            $table->double('bank_charges')->nullable();
-            $table->integer('split_payment')->nullable();
             $table->string('uniqid')->nullable();
 
             $table->foreignId('supplier_id')->nullable();
-            $table->foreignId('user_id')->nullable();
+            $table->foreignId('invoice_id')->nullable();
             $table->timestamps();
         });
     }

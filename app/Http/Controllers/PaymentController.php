@@ -8,9 +8,11 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\PembelianDetail;
 use App\Models\Produk;
+use App\Models\Payment;
 use App\Models\Supplier;
 use PDF;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class PaymentController extends Controller
 {
@@ -92,8 +94,14 @@ class PaymentController extends Controller
         $supplier = Supplier::where('id_supplier','=',$id)->first();
         $diskon = Pembelian::find($id_pembelian)->diskon ?? 0;
 
+        $balance = InvoiceItem::select(
+            DB::raw('SUM(COALESCE(invoice_items.amount, 0) - COALESCE(payments.amount, 0)) as amount')
+        )
+        ->leftJoin('payments', 'invoice_items.supplier_id', '=', 'payments.supplier_id')
+        ->where('invoice_items.supplier_id','=',$id)
+        ->get(); 
 
-        return view('payment_detail.index', compact('id_pembelian', 'produk', 'supplier', 'diskon'));
+        return view('payment_detail.index', compact('id_pembelian', 'produk', 'supplier', 'diskon', 'balance'));
     }
 
     public function store(Request $request)

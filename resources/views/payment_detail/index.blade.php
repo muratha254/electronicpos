@@ -63,6 +63,10 @@
                         <td>Address</td>
                         <td>: {{ $supplier->alamat ?? '' }}</td>
                     </tr>
+                    <tr>
+                        <td>Accounts payable</td>
+                        <td>: {{ isset($balance[0]['amount']) ? $balance[0]['amount'] : '' }}</td>
+                    </tr>
                 </table>
             </div>
             <div class="box-body">
