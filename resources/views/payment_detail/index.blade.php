@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('title')
-Purchase
+    Payment
 @endsection
 
 @push('css')
@@ -52,15 +52,16 @@ Purchase
                 <table>
                     <tr>
                         <td>Supplier</td>
-                        <td>: {{ $supplier->nama }}</td>
+                        <td>: {{ $supplier->nama ?? '' }}</td>
                     </tr>
+
                     <tr>
                         <td>Telephone</td>
-                        <td>: {{ $supplier->telepon }}</td>
+                        <td>: {{ $supplier->telepon ?? '' }}</td>
                     </tr>
                     <tr>
                         <td>Address</td>
-                        <td>: {{ $supplier->alamat }}</td>
+                        <td>: {{ $supplier->alamat ?? '' }}</td>
                     </tr>
                 </table>
             </div>
@@ -72,7 +73,7 @@ Purchase
                         <label for="kode_produk" class="col-lg-2">Product Codes</label>
                         <div class="col-lg-5">
                             <div class="input-group">
-                                <input type="hidden" name="id_pembelian" id="id_pembelian" value="{{ $id_pembelian }}">
+                                <input type="hidden" name="id_pembelian" id="id_pembelian" value="{{ $id_pembelian ?? '' }}">
                                 <input type="hidden" name="id_produk" id="id_produk">
                                 <input type="text" class="form-control" name="kode_produk" id="kode_produk">
                                 <span class="input-group-btn">
@@ -111,7 +112,7 @@ Purchase
                     <div class="col-lg-4">
                         <form action="{{ route('pembelian.store') }}" class="form-pembelian" method="post">
                             @csrf
-                            <input type="hidden" name="id_pembelian" value="{{ $id_pembelian }}">
+                            <input type="hidden" name="id_pembelian" value="{{ $id_pembelian ?? '' }}">
                             <input type="hidden" name="total" id="total">
                             <input type="hidden" name="total_item" id="total_item">
                             <input type="hidden" name="bayar" id="bayar">
@@ -126,7 +127,7 @@ Purchase
                             <div class="form-group row">
                                 <label for="diskon" class="col-lg-2 control-label">Discount</label>
                                 <div class="col-lg-8">
-                                    <input type="number" name="diskon" id="diskon" class="form-control" value="{{ $diskon }}">
+                                    <input type="number" name="diskon" id="diskon" class="form-control" value="{{ $diskon ?? '' }}">
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -163,7 +164,7 @@ Purchase
             serverSide: true,
             autoWidth: false,
             ajax: {
-                url: '{{ route('pembelian_detail.data', $id_pembelian) }}',
+                url: '{{ route('pembelian_detail.data', $id_pembelian ?? '') }}',
             },
            
             columns: [

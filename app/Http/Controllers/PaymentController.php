@@ -84,23 +84,16 @@ class PaymentController extends Controller
                 ->make(true);
     }
 
-    public function create($id)
+    public function create(Request $request, $id)
     {
-        $purchasedate2 = Carbon::parse(request('purchasedate2'));
 
-        $pembelian = new Pembelian();
-        $pembelian->id_supplier = $id;
-        $pembelian->total_item  = 0;
-        $pembelian->total_harga = 0;
-        $pembelian->diskon      = 0;
-        $pembelian->bayar       = 0;
-        $pembelian->purchasedate2 = $purchasedate2;
-        $pembelian->save();
+        $id_pembelian = session('id_pembelian');
+        $produk = Produk::orderBy('nama_produk')->get();
+        $supplier = Supplier::where('id_supplier','=',$id)->first();
+        $diskon = Pembelian::find($id_pembelian)->diskon ?? 0;
 
-        session(['id_pembelian' => $pembelian->id_pembelian]);
-        session(['id_supplier' => $pembelian->id_supplier]);
 
-        return redirect()->route('pembelian_detail.index');
+        return view('payment_detail.index', compact('id_pembelian', 'produk', 'supplier', 'diskon'));
     }
 
     public function store(Request $request)

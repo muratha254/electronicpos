@@ -20,10 +20,6 @@
                  <button onclick="updatePeriode()" class="btn btn-primary btn-flat"><i class="fa fa-plus-circle"></i> Search By Date</button>
                   <button class="btn btn-warning btn-flat" id="printButton">Print payment</button>
                 <button onclick="addForm()" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> Add New Payment</button>
-
-                @empty(! session('id_pembelian'))
-                <a href="{{ route('pembelian_detail.index') }}" class="btn btn-info btn-xs btn-flat"><i class="fa fa-pencil"></i> Active Transaction</a>
-                @endempty
             </div>
             <div class="box-body table-responsive">
                 <table id="yourDataTable" border="3" class="table table-stiped table-bordered table-pembelian table-hover">

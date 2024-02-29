@@ -181,6 +181,7 @@
                 });
         }
     }
+    
     function updatePeriode() {
             $('#modal-form').modal('show');
         }
