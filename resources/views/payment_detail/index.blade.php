@@ -73,40 +73,9 @@
                     
                 <form class="form-produk">
                     @csrf
-                    <div class="form-group row">
-                        <label for="kode_produk" class="col-lg-2">Product Codes</label>
-                        <div class="col-lg-5">
-                            <div class="input-group">
-                                <input type="hidden" name="id_pembelian" id="id_pembelian" value="{{ $id_pembelian ?? '' }}">
-                                <input type="hidden" name="id_produk" id="id_produk">
-                                <input type="text" class="form-control" name="kode_produk" id="kode_produk">
-                                <span class="input-group-btn">
-                                    <button onclick="tampilProduk()" class="btn btn-info btn-flat" type="button"><i class="fa fa-arrow-right"></i></button>
-                                </span>
-                               
-                            </div>
-                        </div>
-                         <label for="totalrp" class="col-lg-2 col-form-label">Purchase Date:</label>
-                        <div class="col-lg-3">
-                             <input type="date" id="purchasedate" class="form-control" name="purchasedate" value="{{ \Carbon\Carbon::now()->toDateString() }}">
-
-                           
-                             
-                        </div>
                     </div>
                 </form>
 
-                <table class="table table-stiped table-bordered table-pembelian table-hover">
-                    <thead>
-                        <th width="5%">#</th>
-                        <th>Code</th>
-                        <th>Name</th>
-                        <th>Price</th>
-                        <th width="15%">Quantity</th>
-                        <th>Subtotal</th>
-                        <th width="15%"><i class="fa fa-cog"></i></th>
-                    </thead>
-                </table>
 
                 <div class="row">
                     <div class="col-lg-8">
@@ -126,12 +95,6 @@
                                 <label for="totalrp" class="col-lg-2 control-label">Total</label>
                                 <div class="col-lg-8">
                                     <input type="text" id="totalrp" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label for="diskon" class="col-lg-2 control-label">Discount</label>
-                                <div class="col-lg-8">
-                                    <input type="number" name="diskon" id="diskon" class="form-control" value="{{ $diskon ?? '' }}">
                                 </div>
                             </div>
                             <div class="form-group row">
