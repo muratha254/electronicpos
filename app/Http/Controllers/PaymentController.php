@@ -11,6 +11,8 @@ use App\Models\Produk;
 use App\Models\Payment;
 use App\Models\PaymentItem;
 use App\Models\Supplier;
+use App\Http\Resources\PaymentResource;
+
 use PDF;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -107,14 +109,13 @@ class PaymentController extends Controller
         $balance = InvoiceItem::select(
             DB::raw('SUM(COALESCE(invoice_items.amount, 0) - COALESCE(payments.amount, 0)) as amount')
         )
-        ->leftJoin('payments', 'invoice_items.supplier_id', '=', 'payments.supplier_id')
+        ->join('payments', 'invoice_items.supplier_id', '=', 'payments.supplier_id')
         ->where('invoice_items.supplier_id','=',$id)
         ->get(); 
 
         $invoiceItems = InvoiceItem::join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
         ->join('produk', 'invoice_items.produk_id', '=', 'produk.id_produk')
         ->where('invoice_items.supplier_id','=',$id)
-        ->where('invoice_items.status','=','Not paid')
         ->get();
 
         return view('payment_detail.index', compact('id_pembelian', 'produk', 'supplier', 'diskon', 'balance', 'invoiceItems'));
@@ -132,7 +133,7 @@ class PaymentController extends Controller
 
         $payment = Payment::create([
             'amount' => $totalPay,
-            'date' => date('Y-m-d'), // You need to provide a valid date here
+            'date' => date('Y-m-d'),
             'uniqid' => uniqid(), // Assuming this is a placeholder value
             'supplier_id' => $supplier_id,
             'invoice_id'=> $invoiceId
@@ -157,12 +158,24 @@ class PaymentController extends Controller
 
     public function show($id)
     {
-        $detail = Payment::join('payment_items', 'payments.id', '=', 'payment_items.payment_id')
+
+
+        $detail = Payment::select(
+            'payments.id as payment_id',
+            'supplier.id_supplier',
+            'supplier.nama',
+            'produk.kode_produk',
+            'produk.nama_produk',
+            'supplier.mop',
+            'payment_items.amount as debit',
+        )
+        ->join('payment_items', 'payments.id', '=', 'payment_items.payment_id')
         ->join('supplier', 'payments.supplier_id', '=', 'supplier.id_supplier')
-        ->join('invoices', 'supplier.id_supplier', '=', 'invoices.id_supplier')
-        ->join('produk', 'invoices.id_supplier', '=', 'produk.id_supplier')
-        ->where('payments.id','=',$id)
+        ->rightJoin('produk', 'supplier.id_supplier', '=', 'produk.id_supplier')
+        ->where('payments.id', '=', $id)
+        ->groupBy('payments.id', 'supplier.id_supplier', 'supplier.nama', 'produk.kode_produk', 'produk.nama_produk', 'supplier.mop', 'debit')
         ->get();
+        
 
 
         return datatables()
@@ -181,7 +194,7 @@ class PaymentController extends Controller
                 return $detail->nama;
             })
             ->addColumn('total', function ($detail) {
-                return 'ksh '. format_uang($detail->total);
+                return 'ksh '. format_uang($detail->debit);
             })
             ->rawColumns(['kode_produk'])
             ->make(true);
