@@ -8,6 +8,7 @@
     @parent
     <li class="active">Payment List</li>
 @endsection
+
 @push('css')
     <link rel="stylesheet" href="{{ asset('/AdminLTE-2/bower_components/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css') }}">
 @endpush
@@ -17,118 +18,97 @@
     <div class="col-lg-12">
         <div class="box">
             <div class="box-header with-border">
-                 <button onclick="updatePeriode()" class="btn btn-primary btn-flat"><i class="fa fa-plus-circle"></i> Search By Date</button>
-                  <button class="btn btn-warning btn-flat" id="printButton">Print payment</button>
+                <button onclick="updatePeriode()" class="btn btn-primary btn-flat"><i class="fa fa-plus-circle"></i> Search By Date</button>
+                <button class="btn btn-warning btn-flat" id="printButton">Print payment</button>
                 <button onclick="addForm()" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> Add New Payment</button>
             </div>
             <div class="box-body table-responsive">
-                <table id="yourDataTable" border="3" class="table table-stiped table-bordered table-pembelian table-hover">
+                <table id="yourDataTable" class="table table-stiped table-bordered table-hover">
                     <thead>
                         <th width="5%">#</th>
                         <th>Date</th>
+                        <th>Mop</th>
                         <th>Supplier</th>
-                        <th>Quantity</th>
-                        <th>Total Price</th>
-                        <th>Discount</th>
-                        <th>Total Pay</th>
+                        <th>Phone</th>
+                        <th>Amount</th>
+                        <th>Unique id</th>
+
                         <th width="15%"><i class="fa fa-cog"></i></th>
                     </thead>
-                     <tfoot>
-                            <tr>
-                                <th colspan="5">Total Amount</th>
-                                <th id="totalBayar"></th>
-                                <th></th>
-                                <th></th>
-                            </tr>
-                        </tfoot>
+                    <tfoot>
+                        <tr>
+                            <th colspan="6">Total Bayar</th>
+                            <th id="totalBayar"></th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
         </div>
     </div>
 </div>
-<!-- visit "codeastro" for more projects! -->
+
 @includeIf('payment.supplier')
 @includeIf('payment.detail')
 @includeIf('payment.form')
 @endsection
 
 @push('scripts')
- <script src="{{ asset('/AdminLTE-2/bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js') }}"></script>
+<script src="{{ asset('/AdminLTE-2/bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js') }}"></script>
 
 <script>
     let table, table1;
     let formattedTotalBayar;
 
     $(function () {
-        table = $('.table-pembelian').DataTable({
+        table = $('#yourDataTable').DataTable({
             responsive: true,
             processing: true,
             serverSide: true,
             autoWidth: false,
             ajax: {
-                    url: '{{ route('pembelian.data') }}',
-                    data: function (d) {
-                        d.start_date = $('#start_date').val();
-                        d.end_date = $('#end_date').val();
-                    },
+                url: '{{ route('payment.data') }}',
+                data: function (d) {
+                    d.start_date = $('#start_date').val();
+                    d.end_date = $('#end_date').val();
                 },
-
+            },
             columns: [
-                {data: 'DT_RowIndex', searchable: false, sortable: false},
-               // {data: 'purchasedate2'},
-               {data: 'purchasedate2',
-               render: function (data, type, row) {
-        // Format the date to display only the date portion
-        if (type === 'display' || type === 'filter') {
-            return moment(data).format('DD/MM/YYYY');
-        }
-        return data;
-    }
-
-
-
-
-           },
-                {data: 'supplier'},
-                {data: 'total_item'},
-                {data: 'total_harga'},
-                {data: 'diskon'},
-                {data: 'bayar'},
-                {data: 'aksi', searchable: false, sortable: false},
+                { data: 'DT_RowIndex', searchable: false, sortable: false },
+                { data: 'tanggal' },
+                { data: 'type' },
+                { data: 'supplier' },
+                { data: 'telepon' },
+                { data: 'total_harga' },
+                { data: 'uniqid' },
+                { data: 'aksi', searchable: false, sortable: false },
             ],
             footerCallback: function (row, data, start, end, display) {
-                    var api = this.api(), data;
-                    // Convert the bayar column data to floats for summation
-                    var intVal = function (i) {
-                        return typeof i === 'string' ?
-                            i.replace(/[^\d.-]/g, '') * 1 :
-                            typeof i === 'number' ?
-                            i : 0;
-                    };
-                    // Total over all pages
-                    totalBayar = api
-                        .column(6) // Index of the bayar column
-                        .data()
-                        .reduce(function (a, b) {
-                            // Handle non-numeric values
-                            var numA = intVal(a);
-                            var numB = intVal(b);
-                            if (!isNaN(numA) && !isNaN(numB)) {
-                                return numA + numB;
-                            } else if (!isNaN(numA)) {
-                                return numA;
-                            } else if (!isNaN(numB)) {
-                                return numB;
-                            } else {
-                                return 0;
-                            }
-                        }, 0);
+                var api = this.api(), data;
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[^\d.-]/g, '') * 1 :
+                        typeof i === 'number' ?
+                        i : 0;
+                };
 
-                    // Update the total bayar cell in the footer
-                    // Assuming totalBayar is a number
-                  formattedTotalBayar = totalBayar.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-            $('#totalBayar').html('Ksh ' + formattedTotalBayar);
-                }
+                totalBayar = api.column(5).data().reduce(function (a, b) {
+                    var numA = intVal(a);
+                    var numB = intVal(b);
+                    if (!isNaN(numA) && !isNaN(numB)) {
+                        return numA + numB;
+                    } else if (!isNaN(numA)) {
+                        return numA;
+                    } else if (!isNaN(numB)) {
+                        return numB;
+                    } else {
+                        return 0;
+                    }
+                }, 0);
+
+                formattedTotalBayar = totalBayar.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+                $('#totalBayar').html('Ksh ' + formattedTotalBayar);
+            }
         });
 
         $('.table-supplier').DataTable();
@@ -138,28 +118,29 @@
             dom: 'Brt',
             columns: [
                 {data: 'DT_RowIndex', searchable: false, sortable: false},
+                {data: 'nama'},
                 {data: 'kode_produk'},
                 {data: 'nama_produk'},
-                {data: 'harga_beli'},
-                {data: 'jumlah'},
-                {data: 'subtotal'},
+                {data: 'total'},
+                {data: 'mop'},
             ]
         });
-        $('.datepicker').datepicker({
-                format: 'yyyy-mm-dd',
-                autoclose: true
-            });
-    });
 
-    function addForm() {
-        $('#modal-supplier').modal('show');
-    }
+        $('.datepicker').datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true
+        });
+    });
 
     function showDetail(url) {
         $('#modal-detail').modal('show');
 
         table1.ajax.url(url);
         table1.ajax.reload();
+    }
+
+    function addForm() {
+        $('#modal-supplier').modal('show');
     }
 
     function deleteData(url) {
@@ -177,6 +158,7 @@
                 });
         }
     }
+
     function updatePeriode() {
             $('#modal-form').modal('show');
         }
@@ -192,7 +174,6 @@
                     row.total_item,
                     row.total_harga,
                     row.diskon,
-                    
                     row.bayar,
                 ];
             });
@@ -241,5 +222,8 @@
             alert('No data available to print.');
         }
     });
+
+    // Functions addForm(), showDetail(), deleteData(), updatePeriode(), and printButton() remain the same
+
 </script>
 @endpush

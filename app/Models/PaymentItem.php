@@ -11,14 +11,13 @@ class PaymentItem extends Model
 
     protected $fillable=[
         'payment_id', 
-        'document', 
-        'document_id', 
         'narrative', 
         'amount', 
-        'user_id'
+        'user_id',
+        'invoice_id'
     ];
 
-    public function createdBy(){
-        return $this->hasOne('App\Models\User', 'id', 'user_id');
+    public function invoice(){
+        return $this->hasOne('App\Models\Invoice', 'id', 'invoice_id');
     }
 }

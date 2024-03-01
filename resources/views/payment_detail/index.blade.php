@@ -29,13 +29,9 @@
         }
     }
 
-    .hiddendatepicker{
-       display: none;
- 
+    .hiddendatepicker {
+        display: none;
     }
-
-   
-
 </style>
 @endpush
 
@@ -52,144 +48,153 @@
                 <table>
                     <tr>
                         <td>Supplier</td>
-                        <td>: {{ $supplier->nama ?? '' }}</td>
+                        <td> : {{ $supplier->nama ?? '' }}</td>
                     </tr>
 
                     <tr>
                         <td>Telephone</td>
-                        <td>: {{ $supplier->telepon ?? '' }}</td>
+                        <td> : {{ $supplier->telepon ?? '' }}</td>
                     </tr>
                     <tr>
                         <td>Address</td>
-                        <td>: {{ $supplier->alamat ?? '' }}</td>
+                        <td> : {{ $supplier->alamat ?? '' }}</td>
                     </tr>
+
                     <tr>
-                        <td>Accounts payable</td>
-                        <td>: {{ isset($balance[0]['amount']) ? $balance[0]['amount'] : '' }}</td>
+                        <td>Means of payment</td>
+                        <td> : {{ $supplier->mop ?? '' }}</td>
                     </tr>
                 </table>
             </div>
             <div class="box-body">
-                    
-                <form class="form-produk">
-                    @csrf
-                    </div>
-                </form>
-
-
                 <div class="row">
-                    <div class="col-lg-8">
+                    <div class="col-lg-6">
                         <div class="tampil-bayar bg-primary"></div>
                         <div class="tampil-terbilang"></div>
                     </div>
-                    <div class="col-lg-4">
-                        <form action="{{ route('pembelian.store') }}" class="form-pembelian" method="post">
+                    <div class="col-lg-6">
+                        <form action="{{ route('payment.store') }}" class="form-pembelian" method="post">
                             @csrf
+                            <input type="hidden" name="supplier_id" value="{{ $supplier->id ?? '' }}">
                             <input type="hidden" name="id_pembelian" value="{{ $id_pembelian ?? '' }}">
                             <input type="hidden" name="total" id="total">
                             <input type="hidden" name="total_item" id="total_item">
                             <input type="hidden" name="bayar" id="bayar">
                             <input type="date" id="purchasedate2" class="hiddendatepicker" name="purchasedate2" value="{{ \Carbon\Carbon::now()->toDateString() }}" >
+                            <input type="hidden" name="invoice_data" id="invoice_data">
 
                             <div class="form-group row">
-                                <label for="totalrp" class="col-lg-2 control-label">Total</label>
+                                <label for="totalrp" class="col-lg-2 control-label">Accounts payable</label>
                                 <div class="col-lg-8">
-                                    <input type="text" id="totalrp" class="form-control" readonly>
+                                    <input type="text" id="totalrp" class="form-control" value="{{ isset($balance[0]['amount']) ? $balance[0]['amount'] : '' }}" readonly>
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <label for="bayar" class="col-lg-2 control-label">Pay</label>
                                 <div class="col-lg-8">
-                                    <input type="text" id="bayarrp" class="form-control">
+                                    <input type="text" id="bayarrp" class="form-control" value="{{ isset($balance[0]['amount']) ? $balance[0]['amount'] : '' }}" readonly>
                                 </div>
                             </div>
+
                         </form>
                     </div>
                 </div>
             </div>
 
+            <form action="" method="post">
+                @csrf
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Invoice Number</th>
+                            <th>Description</th>
+                            <th>Total Amount</th>
+                            <th>Balance</th>
+                            <th>Amount to Pay</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($invoiceItems as $item)
+                            <tr>
+                                <td>{{ $item->uniqid }}</td>
+                                <td>{{ $item->nama_produk }}</td>
+                                <td>{{ $item->amount }}</td>
+                                <td class="balance">{{ $item->amount - $item->amount_paid }}</td>
+                                <td>
+                                    <input type="number" class="form-control amount-to-pay" data-invoice-id="{{ $item->id }}" value="{{ old('amount_to_pay.'.$item->id, 0) }}" min="0" max="{{ $item->amount }}" step="0.01">
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </form>
+
             <div class="box-footer">
-                <button type="submit" class="btn btn-primary btn-sm btn-flat pull-right btn-simpan"><i class="fa fa-floppy-o"></i> Save Transaction</button>
+                <button type="submit" class="btn btn-primary btn-sm btn-flat pull-right btn-simpan"><i class="fa fa-floppy-o"></i> Process Payment</button>
             </div>
         </div>
     </div>
 </div>
-<!-- visit "codeastro" for more projects! -->
 @includeIf('payment_detail.produk')
 @endsection
 
 @push('scripts')
 <script>
-    let table, table2;
+    $(document).ready(function () {
 
-    $(function () {
-        $('body').addClass('sidebar-collapse');
+        // Event listener for input fields with class 'amount-to-pay'
+        $(document).on('input', '.amount-to-pay', function () {
+            var totalAmount = parseFloat($('td:eq(2)', $(this).closest('tr')).text()); // Get total amount
+            var amountPaid = parseFloat($('td.balance', $(this).closest('tr')).text()); // Get amount paid
+            var amountToPay = parseFloat($(this).val()) || 0; // Get amount to pay, default to 0 if blank
 
-        table = $('.table-pembelian').DataTable({
-            responsive: true,
-            processing: true,
-            serverSide: true,
-            autoWidth: false,
-            ajax: {
-                url: '{{ route('pembelian_detail.data', $id_pembelian ?? '') }}',
-            },
-           
-            columns: [
-                {data: 'DT_RowIndex', searchable: false, sortable: false},
-                {data: 'kode_produk'},
-                {data: 'nama_produk'},
-                {data: 'harga_beli'},
-                {data: 'jumlah'},
+            // Check if all values are numbers
+            if (!isNaN(totalAmount) && !isNaN(amountPaid) && !isNaN(amountToPay)) {
+                // Ensure amount to pay does not exceed total amount
+                amountToPay = Math.min(amountToPay, totalAmount);
 
-                {data: 'subtotal'},
-                {data: 'aksi', searchable: false, sortable: false},
-            ],
-            dom: 'Brt',
-            bSort: false,
-            paginate: false
-        })
-        .on('draw.dt', function () {
-            loadForm($('#diskon').val());
-        });
-        table2 = $('.table-produk').DataTable();
+                // Calculate new balance
+                var balance = totalAmount - amountToPay;
 
-        $(document).on('input', '.quantity', function () {
-            let id = $(this).data('id');
-            let jumlah = parseInt($(this).val());
-
-            if (jumlah < 1) {
-                $(this).val(1);
-                alert('The number cannot be less than 1');
-                return;
-            }
-            if (jumlah > 10000) {
-                $(this).val(10000);
-                alert('The number cannot exceed 10000');
-                return;
+                // Update balance column in the current row
+                $('td.balance', $(this).closest('tr')).text(balance.toFixed(2));
+            } else {
+                // Display 'N/A' if any value is not a number
+                $('td.balance', $(this).closest('tr')).text('N/A');
             }
 
-            $.post(`{{ url('/pembelian_detail') }}/${id}`, {
-                    '_token': $('[name=csrf-token]').attr('content'),
-                    '_method': 'put',
-                    'jumlah': jumlah
-                })
-                .done(response => {
-                    $(this).on('mouseout', function () {
-                        table.ajax.reload(() => loadForm($('#diskon').val()));
-                    });
-                })
-                .fail(errors => {
-                    alert('Unable to save data');
-                    return;
-                });
-        });
+            // Calculate the total sum of amounts to pay
+            var totalAmountToPay = 0;
+            $('.amount-to-pay').each(function () {
+                totalAmountToPay += parseFloat($(this).val()) || 0;
+            });
 
-        $(document).on('input', '#diskon', function () {
-            if ($(this).val() == "") {
-                $(this).val(0).select();
-            }
+            // Get the accounts payable
+            var accountsPayable = parseFloat($('#totalrp').val()) || 0;
 
-            loadForm($(this).val());
+            // Calculate the difference between accounts payable and total sum of amounts to pay
+            var difference = accountsPayable - totalAmountToPay;
+
+            // Update the "Pay" input field with the difference
+            $('#bayarrp').val(difference.toFixed(2));
+
+            // Get the supplier_id
+            var supplierId = "{{ $supplier->id_supplier ?? '' }}";
+
+            // Construct the array of invoice data
+            var invoiceData = [];
+            $('.amount-to-pay').each(function () {
+                var invoiceId = $(this).data('invoice-id');
+                var amountToPay = parseFloat($(this).val()) || 0;
+                invoiceData.push({ invoice_id: invoiceId, amount_to_pay: amountToPay });
+            });
+
+            // Add the supplier_id to the invoice data array
+            invoiceData.push({ supplier_id: supplierId });
+            invoiceData.push({totalPay: totalAmountToPay});
+
+            // Update the value of the hidden input field with the JSON stringified array
+            $('#invoice_data').val(JSON.stringify(invoiceData));
         });
 
         $('.btn-simpan').on('click', function () {
@@ -197,79 +202,5 @@
         });
     });
 
-    function tampilProduk() {
-        $('#modal-produk').modal('show');
-    }
-
-    function hideProduk() {
-        $('#modal-produk').modal('hide');
-    }
-
-    function pilihProduk(id, kode) {
-        $('#id_produk').val(id);
-        $('#kode_produk').val(kode);
-        hideProduk();
-        tambahProduk();
-    }
-
-    function tambahProduk() {
-        $.post('{{ route('pembelian_detail.store') }}', $('.form-produk').serialize())
-            .done(response => {
-                $('#kode_produk').focus();
-                table.ajax.reload(() => loadForm($('#diskon').val()));
-            })
-            .fail(errors => {
-                alert('Unable to save data');
-                return;
-            });
-    }
-
-    function deleteData(url) {
-        if (confirm('Are you sure you want to delete selected data?')) {
-            $.post(url, {
-                    '_token': $('[name=csrf-token]').attr('content'),
-                    '_method': 'delete'
-                })
-                .done((response) => {
-                    table.ajax.reload(() => loadForm($('#diskon').val()));
-                })
-                .fail((errors) => {
-                    alert('Unable to delete data');
-                    return;
-                });
-        }
-    }
-
-    function loadForm(diskon = 0) {
-        $('#total').val($('.total').text());
-        $('#total_item').val($('.total_item').text());
-
-        $.get(`{{ url('/pembelian_detail/loadform') }}/${diskon}/${$('.total').text()}`)
-            .done(response => {
-                $('#totalrp').val('ksh '+ response.totalrp);
-                $('#bayarrp').val('ksh '+ response.bayarrp);
-                $('#bayar').val(response.bayar);
-                $('.tampil-bayar').text('ksh '+ response.bayarrp);
-                $('.tampil-terbilang').text(response.terbilang);
-            })
-            .fail(errors => {
-                alert('Unable to display data');
-                return;
-            })
-    }
-
-    // Wait for the document to be ready
-    $(document).ready(function () {
-        // Attach a change event listener to the first datepicker
-        $('#purchasedate').change(function () {
-            // Get the selected date
-            var selectedDate = $(this).val();
-
-            // Set the value of the second datepicker to the selected date
-            $('#purchasedate2').val(selectedDate);
-        });
-    });
 </script>
-
-
 @endpush

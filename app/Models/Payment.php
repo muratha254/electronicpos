@@ -17,10 +17,6 @@ class Payment extends Model
         'date', 
         'mode', 
         'reference_number', 
-        'notes', 
-        'bank_charges', 
-        'user_id',
-        'split_payment',
         'uniqid'
     ];
 
@@ -29,11 +25,7 @@ class Payment extends Model
     }
 
     public function supplier(){
-        return $this->hasOne('App\Models\Supplier', 'id', 'supplier_id');
+        return $this->hasOne('App\Models\Supplier', 'id_supplier', 'supplier_id');
     }
 
-
-    public function createdBy(){
-        return $this->hasOne('App\Models\User', 'id', 'user_id');
-    }
 }

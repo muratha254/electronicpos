@@ -17,7 +17,6 @@ class CreatePaymentItemsTable extends Migration
             $table->id();
             $table->string('narrative')->nullable();
             $table->double('amount')->nullable();
-            $table->double('balance')->nullable();
 
             $table->foreignId('payment_id')->nullable();
             $table->foreignId('invoice_id')->nullable();

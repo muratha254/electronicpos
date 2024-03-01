@@ -16,7 +16,8 @@ class InvoiceItem extends Model
         'status', 
         'user_id',
         'supplier_id',
-        'invoice_id'
+        'invoice_id',
+        'balance'
     ];
 
     public function produk()
@@ -25,9 +26,6 @@ class InvoiceItem extends Model
     }
     
 
-    public function createdBy(){
-        return $this->hasOne('App\Models\User', 'id', 'user_id');
-    }
 
     public function invoice(){
         return $this->hasOne('App\Models\Invoice', 'id', 'invoice_id');

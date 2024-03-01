@@ -19,7 +19,6 @@ class CreatePaymentsTable extends Migration
             $table->double('amount')->nullable();
             $table->date('date')->nullable();
             $table->string('reference_number')->nullable();
-            $table->text('notes')->nullable();
             $table->string('uniqid')->nullable();
 
             $table->foreignId('supplier_id')->nullable();

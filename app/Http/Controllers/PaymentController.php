@@ -9,6 +9,7 @@ use App\Models\InvoiceItem;
 use App\Models\PembelianDetail;
 use App\Models\Produk;
 use App\Models\Payment;
+use App\Models\PaymentItem;
 use App\Models\Supplier;
 use PDF;
 use Carbon\Carbon;
@@ -31,6 +32,7 @@ class PaymentController extends Controller
          $supplier = Supplier::orderBy('nama')->get();
 
 
+
        return view('payment.index', compact('supplier'));
 
    
@@ -38,53 +40,61 @@ class PaymentController extends Controller
     
     public function data(Request $request)
     {
-
-        $query = Pembelian::orderBy('id_pembelian', 'desc');
-
-
+        $query = Payment::join('payment_items', 'payments.id', '=', 'payment_items.payment_id')
+                        ->join('supplier', 'payments.supplier_id', '=', 'supplier.id_supplier')
+                        ->orderBy('payments.id', 'desc');
+    
         // Date Filtering
         if ($request->filled('start_date')) {
-            $query->whereDate('purchasedate2', '>=', $request->input('start_date'));
+            $query->whereDate('payments.created_at', '>=', $request->input('start_date'));
         }
-
+    
         if ($request->filled('end_date')) {
-            $query->whereDate('purchasedate2', '<=', $request->input('end_date'));
+            $query->whereDate('payments.created_at', '<=', $request->input('end_date'));
         }
-
-        $pembelian = $query->get();
-
-            return datatables()
-                ->of($pembelian)
-                ->addIndexColumn()
-                ->addColumn('total_item', function ($pembelian) {
-                    return format_uang($pembelian->total_item);
-                })
-                ->addColumn('total_harga', function ($pembelian) {
-                    return 'Ksh '. format_uang($pembelian->total_harga);
-                })
-                ->addColumn('bayar', function ($pembelian) {
-                    return 'Ksh '. format_uang($pembelian->bayar);
-                })
-                ->addColumn('tanggal', function ($pembelian) {
-                    return tanggal_indonesia($pembelian->created_at, false);
-                })
-                ->addColumn('supplier', function ($pembelian) {
-                    return $pembelian->supplier->nama;
-                })
-                ->editColumn('diskon', function ($pembelian) {
-                    return $pembelian->diskon . '%';
-                })
-                ->addColumn('aksi', function ($pembelian) {
-                    return '
+    
+        $payments = $query->get();
+    
+        return datatables()
+            ->of($payments)
+            ->addIndexColumn()
+            ->addColumn('type', function ($payment) {
+                return $payment->mop;
+            })
+            ->addColumn('total_harga', function ($payment) {
+                return $payment->amount; // Use 'amount' directly if it represents the total price
+            })
+            ->addColumn('date', function ($payment) {
+                return $payment->date;
+            })
+            ->addColumn('telepon', function ($payment) {
+                return $payment->telepon;
+            })
+            ->addColumn('reference_number', function ($payment) {
+                return $payment->reference_number;
+            })
+            ->addColumn('uniqid', function ($payment) {
+                return $payment->uniqid;
+            })
+            ->addColumn('supplier', function ($payment) {
+                return $payment->nama;
+            })
+            ->addColumn('tanggal', function ($payment) {
+                return tanggal_indonesia($payment->created_at, false);
+            })
+            ->addColumn('aksi', function ($payment) {
+                return '
                     <div class="btn-group">
-                        <button onclick="showDetail(`'. route('pembelian.show', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-eye"></i></button>
-                        <button onclick="deleteData(`'. route('pembelian.destroy', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
+                        <button onclick="showDetail(`'. route('payment.show', $payment->id) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-eye"></i></button>
+                        <button onclick="deleteData(`'. route('payment.destroy', $payment->id) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
                     </div>
-                    ';
-                })
-                ->rawColumns(['aksi'])
-                ->make(true);
+                ';
+            })
+            ->rawColumns(['aksi'])
+            ->make(true);
     }
+    
+    
 
     public function create(Request $request, $id)
     {
@@ -101,67 +111,77 @@ class PaymentController extends Controller
         ->where('invoice_items.supplier_id','=',$id)
         ->get(); 
 
-        return view('payment_detail.index', compact('id_pembelian', 'produk', 'supplier', 'diskon', 'balance'));
+        $invoiceItems = InvoiceItem::join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
+        ->join('produk', 'invoice_items.produk_id', '=', 'produk.id_produk')
+        ->where('invoice_items.supplier_id','=',$id)
+        ->where('invoice_items.status','=','Not paid')
+        ->get();
+
+        return view('payment_detail.index', compact('id_pembelian', 'produk', 'supplier', 'diskon', 'balance', 'invoiceItems'));
     }
 
     public function store(Request $request)
     {
+        $invoiceData = json_decode($request->invoice_data);
 
-        $pembelian = Pembelian::findOrFail($request->id_pembelian);
-        $pembelian->total_item = $request->total_item;
-        $pembelian->total_harga = $request->total;
-        $pembelian->diskon = $request->diskon;
-        $pembelian->bayar = $request->bayar;
-        $pembelian->purchasedate2 = $request->purchasedate2;
-        $pembelian->update();
+    
+        // Extract totalPay and supplier_id from the last element of the array
+        $totalPay = $invoiceData[count($invoiceData) - 1]->totalPay;
+        $supplier_id = $invoiceData[count($invoiceData) - 2]->supplier_id;
+        $invoiceId = $invoiceData[count($invoiceData) - 3]->invoice_id;
 
-        $invoice = Invoice::create([
-            'id_supplier'=>$pembelian->id_supplier,
-            'total'=>$request->total,
+        $payment = Payment::create([
+            'amount' => $totalPay,
+            'date' => date('Y-m-d'), // You need to provide a valid date here
+            'uniqid' => uniqid(), // Assuming this is a placeholder value
+            'supplier_id' => $supplier_id,
+            'invoice_id'=> $invoiceId
         ]);
-
-        $detail = PembelianDetail::where('id_pembelian', $pembelian->id_pembelian)->get();
-        foreach ($detail as $item) {
-
-            $produk = Produk::find($item->id_produk);
-            $produk->stok += $item->jumlah;
-            $produk->update();
-
-            $invoiceItem = InvoiceItem::create([
-                'uniqid'=>1,
-                'quantity'=>$item->jumlah,
-                'amount'=>$item->harga_beli,
-                'status'=>'Not paid',
-                'produk_id'=>$item->id_produk,
-                'supplier_id'=>$pembelian->id_supplier,
-            ]);
+    
+        // Iterate over invoice items and create PaymentItem records
+        foreach ($invoiceData as $item) {
+            // Check if the current item is an invoice item
+            if (isset($item->invoice_id) && isset($item->amount_to_pay)) {
+                $invoiceItem = PaymentItem::create([
+                    'amount' => $item->amount_to_pay,
+                    'payment_id' => $payment->id,
+                    'invoice_id' => $item->invoice_id,
+                ]);
+            }
         }
-
-
-        return redirect()->route('pembelian.index');
+    
+        return redirect()->route('payment.index');
     }
+    
+    
 
     public function show($id)
     {
-        $detail = PembelianDetail::with('produk')->where('id_pembelian', $id)->get();
+        $detail = Payment::join('payment_items', 'payments.id', '=', 'payment_items.payment_id')
+        ->join('supplier', 'payments.supplier_id', '=', 'supplier.id_supplier')
+        ->join('invoices', 'supplier.id_supplier', '=', 'invoices.id_supplier')
+        ->join('produk', 'invoices.id_supplier', '=', 'produk.id_supplier')
+        ->where('payments.id','=',$id)
+        ->get();
+
 
         return datatables()
             ->of($detail)
             ->addIndexColumn()
             ->addColumn('kode_produk', function ($detail) {
-                return '<span class="label label-success">'. $detail->produk->kode_produk .'</span>';
+                return '<span class="label label-success">'. $detail->kode_produk .'</span>';
             })
             ->addColumn('nama_produk', function ($detail) {
-                return $detail->produk->nama_produk;
+                return $detail->nama_produk;
             })
-            ->addColumn('harga_beli', function ($detail) {
-                return 'ksh '. format_uang($detail->harga_beli);
+            ->addColumn('mop', function ($detail) {
+                return $detail->mop;
             })
-            ->addColumn('jumlah', function ($detail) {
-                return format_uang($detail->jumlah);
+            ->addColumn('nama', function ($detail) {
+                return $detail->nama;
             })
-            ->addColumn('subtotal', function ($detail) {
-                return 'ksh '. format_uang($detail->subtotal);
+            ->addColumn('total', function ($detail) {
+                return 'ksh '. format_uang($detail->total);
             })
             ->rawColumns(['kode_produk'])
             ->make(true);
@@ -169,18 +189,13 @@ class PaymentController extends Controller
 
     public function destroy($id)
     {
-        $pembelian = Pembelian::find($id);
-        $detail    = PembelianDetail::where('id_pembelian', $pembelian->id_pembelian)->get();
+        $payment = Payment::find($id);
+        $detail    = PaymentItem::where('payment_id', $payment->id)->get();
         foreach ($detail as $item) {
-            $produk = Produk::find($item->id_produk);
-            if ($produk) {
-                $produk->stok -= $item->jumlah;
-                $produk->update();
-            }
             $item->delete();
         }
 
-        $pembelian->delete();
+        $payment->delete();
 
         return response(null, 204);
     }
