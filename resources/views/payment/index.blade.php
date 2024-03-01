@@ -119,10 +119,10 @@
             columns: [
                 {data: 'DT_RowIndex', searchable: false, sortable: false},
                 {data: 'nama'},
-                {data: 'kode_produk'},
                 {data: 'nama_produk'},
+                {data: 'balance'},
                 {data: 'total'},
-                {data: 'mop'},
+                {data: 'status'},
             ]
         });
 

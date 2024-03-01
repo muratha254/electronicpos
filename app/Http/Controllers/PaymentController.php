@@ -168,12 +168,14 @@ class PaymentController extends Controller
             'produk.nama_produk',
             'supplier.mop',
             'payment_items.amount as debit',
+            'invoice_items.amount as credit'
         )
         ->join('payment_items', 'payments.id', '=', 'payment_items.payment_id')
+        ->join('invoice_items', 'payment_items.invoice_id', '=', 'invoice_items.invoice_id')
         ->join('supplier', 'payments.supplier_id', '=', 'supplier.id_supplier')
         ->rightJoin('produk', 'supplier.id_supplier', '=', 'produk.id_supplier')
         ->where('payments.id', '=', $id)
-        ->groupBy('payments.id', 'supplier.id_supplier', 'supplier.nama', 'produk.kode_produk', 'produk.nama_produk', 'supplier.mop', 'debit')
+        ->groupBy('payments.id', 'supplier.id_supplier', 'supplier.nama', 'produk.kode_produk', 'produk.nama_produk', 'supplier.mop', 'debit', 'credit')
         ->get();
         
 
@@ -195,6 +197,24 @@ class PaymentController extends Controller
             })
             ->addColumn('total', function ($detail) {
                 return 'ksh '. format_uang($detail->debit);
+            })
+            ->addColumn('status', function ($detail) {
+                $status = '';
+                $balance = $detail->debit - $detail->credit;
+                if ($balance == 0) {
+                    $status = 'Paid';
+                } elseif ($balance > 0) {
+                    $status = 'Partially Paid';
+                } else {
+                    $status = 'Unpaid';
+                }
+
+                return $status;
+            })
+            ->addColumn('balance', function ($detail) {
+                $balance = $detail->debit - $detail->credit;
+
+                return $balance;
             })
             ->rawColumns(['kode_produk'])
             ->make(true);

@@ -11,10 +11,10 @@
                     <thead>
                         <th width="5%">#</th>
                         <th>Supplier</th>
-                        <th>Code</th>
                         <th>Item</th>
+                        <th>Balance</th>
                         <th>Total</th>
-                        <th>Mop</th>
+                        <th>Status</th>
                     </thead>
                 </table>
             </div>
