@@ -86,13 +86,13 @@
                             <div class="form-group row">
                                 <label for="totalrp" class="col-lg-2 control-label">Accounts payable</label>
                                 <div class="col-lg-8">
-                                    <input type="text" id="totalrp" class="form-control" value="{{ isset($balance[0]['amount']) ? $balance[0]['amount'] : '' }}" readonly>
+                                    <input type="text" id="totalrp" class="form-control" value="{{ isset($balance) ? $balance : '' }}" readonly>
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <label for="bayar" class="col-lg-2 control-label">Pay</label>
                                 <div class="col-lg-8">
-                                    <input type="text" id="bayarrp" class="form-control" value="{{ isset($balance[0]['amount']) ? $balance[0]['amount'] : '' }}" readonly>
+                                    <input type="text" id="bayarrp" class="form-control" value="{{ isset($balance) ? $balance : '' }}" readonly>
                                 </div>
                             </div>
 

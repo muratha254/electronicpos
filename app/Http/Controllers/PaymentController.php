@@ -106,12 +106,13 @@ class PaymentController extends Controller
         $supplier = Supplier::where('id_supplier','=',$id)->first();
         $diskon = Pembelian::find($id_pembelian)->diskon ?? 0;
 
-        $balance = InvoiceItem::select(
-            DB::raw('SUM(COALESCE(invoice_items.amount, 0) - COALESCE(payments.amount, 0)) as amount')
-        )
-        ->join('payments', 'invoice_items.supplier_id', '=', 'payments.supplier_id')
+        $left = InvoiceItem::where('supplier_id', '=', $id)->sum('amount');
+
+        $right = InvoiceItem::join('payment_items', 'invoice_items.invoice_id', '=', 'payment_items.invoice_id')
         ->where('invoice_items.supplier_id','=',$id)
-        ->get(); 
+        ->sum('payment_items.amount'); 
+
+        $balance = $left - $right;
 
         $invoiceItems = InvoiceItem::join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
         ->join('produk', 'invoice_items.produk_id', '=', 'produk.id_produk')
