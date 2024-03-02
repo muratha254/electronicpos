@@ -117,6 +117,7 @@ class PaymentController extends Controller
         $invoiceItems = InvoiceItem::join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
         ->join('produk', 'invoice_items.produk_id', '=', 'produk.id_produk')
         ->where('invoice_items.supplier_id','=',$id)
+        ->where('invoice_items.status','!=','Fully paid')
         ->get();
 
         return view('payment_detail.index', compact('id_pembelian', 'produk', 'supplier', 'diskon', 'balance', 'invoiceItems'));
@@ -125,35 +126,51 @@ class PaymentController extends Controller
     public function store(Request $request)
     {
         $invoiceData = json_decode($request->invoice_data);
-
     
         // Extract totalPay and supplier_id from the last element of the array
-        $totalPay = $invoiceData[count($invoiceData) - 1]->totalPay;
-        $supplier_id = $invoiceData[count($invoiceData) - 2]->supplier_id;
-        $invoiceId = $invoiceData[count($invoiceData) - 3]->invoice_id;
-
+        $totalPay = end($invoiceData)->totalPay;
+        $supplier_id = prev($invoiceData)->supplier_id;
+        $invoiceId = prev($invoiceData)->invoice_id;
+    
         $payment = Payment::create([
             'amount' => $totalPay,
-            'date' => date('Y-m-d'),
+            'date' => now()->toDateString(), // Using Laravel's helper function to get the current date
             'uniqid' => uniqid(), // Assuming this is a placeholder value
             'supplier_id' => $supplier_id,
-            'invoice_id'=> $invoiceId
+            'invoice_id' => $invoiceId
         ]);
     
-        // Iterate over invoice items and create PaymentItem records
+        // Iterate over invoice items and create/update PaymentItem records
         foreach ($invoiceData as $item) {
             // Check if the current item is an invoice item
             if (isset($item->invoice_id) && isset($item->amount_to_pay)) {
-                $invoiceItem = PaymentItem::create([
-                    'amount' => $item->amount_to_pay,
-                    'payment_id' => $payment->id,
-                    'invoice_id' => $item->invoice_id,
-                ]);
+                // Get the total payment made on this invoice item
+                $paymentTotal = PaymentItem::where('invoice_id', $item->invoice_id)->sum('amount');
+    
+                // Check if the total payment is less than or equal to totalPay
+                if ($paymentTotal <= $totalPay) {
+                    // Create payment item
+                    PaymentItem::create([
+                        'amount' => $item->amount_to_pay,
+                        'payment_id' => $payment->id,
+                        'invoice_id' => $item->invoice_id,
+                    ]);
+    
+                    // Update status of invoice item to "Fully paid"
+                    InvoiceItem::where('invoice_id', $item->invoice_id)->update(['status' => 'Fully paid']);
+                } else {
+                    // If payment exceeds invoice amount, mark invoice as partially paid
+                    // You can handle this case based on your requirements
+                    InvoiceItem::where('invoice_id', $item->invoice_id)->update(['status' => 'Partially paid']);
+                }
             }
         }
     
         return redirect()->route('payment.index');
     }
+    
+       
+    
     
     
 
