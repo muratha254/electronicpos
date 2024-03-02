@@ -42,6 +42,7 @@ class PaymentController extends Controller
     
     public function data(Request $request)
     {
+
         $query = Payment::join('payment_items', 'payments.id', '=', 'payment_items.payment_id')
                         ->join('supplier', 'payments.supplier_id', '=', 'supplier.id_supplier')
                         ->orderBy('payments.id', 'desc');
@@ -106,10 +107,13 @@ class PaymentController extends Controller
         $supplier = Supplier::where('id_supplier','=',$id)->first();
         $diskon = Pembelian::find($id_pembelian)->diskon ?? 0;
 
-        $left = InvoiceItem::where('supplier_id', '=', $id)->sum('amount');
+        $left = InvoiceItem::where('supplier_id', '=', $id)->where('invoice_items.status', '=', null)
+        ->orWhere('invoice_items.status', '!=', 'Full paid')->sum('amount');
 
         $right = InvoiceItem::join('payment_items', 'invoice_items.invoice_id', '=', 'payment_items.invoice_id')
         ->where('invoice_items.supplier_id','=',$id)
+        ->where('invoice_items.status', '=', null)
+        ->orWhere('invoice_items.status', '!=', 'Full paid')
         ->sum('payment_items.amount'); 
 
         $balance = $left - $right;
@@ -117,7 +121,8 @@ class PaymentController extends Controller
         $invoiceItems = InvoiceItem::join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
         ->join('produk', 'invoice_items.produk_id', '=', 'produk.id_produk')
         ->where('invoice_items.supplier_id','=',$id)
-        ->where('invoice_items.status','!=','Fully paid')
+        ->where('invoice_items.status', '=', null)
+        ->orWhere('invoice_items.status', '!=', 'Full paid')
         ->get();
 
         return view('payment_detail.index', compact('id_pembelian', 'produk', 'supplier', 'diskon', 'balance', 'invoiceItems'));
@@ -162,6 +167,12 @@ class PaymentController extends Controller
                     // If payment exceeds invoice amount, mark invoice as partially paid
                     // You can handle this case based on your requirements
                     InvoiceItem::where('invoice_id', $item->invoice_id)->update(['status' => 'Partially paid']);
+
+                    PaymentItem::create([
+                        'amount' => $item->amount_to_pay,
+                        'payment_id' => $payment->id,
+                        'invoice_id' => $item->invoice_id,
+                    ]);
                 }
             }
         }
