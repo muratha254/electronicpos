@@ -10,10 +10,10 @@
                 <table class="table table-striped table-bordered table-detail">
                     <thead>
                         <th width="5%">#</th>
-                        <th>Supplier</th>
                         <th>Item</th>
-                        <th>Balance</th>
                         <th>Total</th>
+                        <th>Balance</th>
+                        <th>Paid</th>
                         <th>Status</th>
                     </thead>
                 </table>

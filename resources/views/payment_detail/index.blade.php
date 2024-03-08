@@ -119,9 +119,9 @@
                                 <td>{{ $item->uniqid }}</td>
                                 <td>{{ $item->nama_produk }}</td>
                                 <td>{{ $item->amount }}</td>
-                                <td class="balance">{{ $item->amount - $item->amount_paid }}</td>
+                                <td class="balance">{{ $item->real_balance - $item->amount_paid }}</td>
                                 <td>
-                                    <input type="number" class="form-control amount-to-pay" data-invoice-id="{{ $item->id }}" value="{{ old('amount_to_pay.'.$item->id, 0) }}" min="0" max="{{ $item->amount }}" step="0.01">
+                                    <input type="number" class="form-control amount-to-pay" data-invoice-id="{{ $item->id }}" value="{{ old('amount_to_pay.'.$item->id, 0) }}" min="0" max="{{ $item->real_balance }}" step="0.01">
                                 </td>
                             </tr>
                         @endforeach

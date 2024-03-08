@@ -130,6 +130,7 @@ class PembelianController extends Controller
                 'uniqid'=>uniqid(),
                 'quantity'=>$item->jumlah,
                 'amount'=>$item->harga_beli,
+                'balance'=>0,
                 'status'=>'Not paid',
                 'produk_id'=>$item->id_produk,
                 'supplier_id'=>$pembelian->id_supplier,

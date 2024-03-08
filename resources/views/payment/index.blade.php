@@ -37,7 +37,7 @@
                     </thead>
                     <tfoot>
                         <tr>
-                            <th colspan="6">Total Bayar</th>
+                            <th colspan="6">Total Payment</th>
                             <th id="totalBayar"></th>
                             <th></th>
                         </tr>
@@ -118,8 +118,8 @@
             dom: 'Brt',
             columns: [
                 {data: 'DT_RowIndex', searchable: false, sortable: false},
-                {data: 'nama'},
                 {data: 'nama_produk'},
+                {data: 'price'},
                 {data: 'balance'},
                 {data: 'total'},
                 {data: 'status'},
