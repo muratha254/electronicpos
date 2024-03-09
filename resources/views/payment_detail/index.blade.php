@@ -109,8 +109,8 @@
                             <th>Invoice Number</th>
                             <th>Description</th>
                             <th>Total Amount</th>
-                            <th>Balance</th>
-                            <th>Amount to Pay</th>
+                            <th>Amount due</th>
+                            <th>Amount Paid</th>
                         </tr>
                     </thead>
                     <tbody>

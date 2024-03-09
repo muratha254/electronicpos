@@ -16,7 +16,7 @@
                         <th>Status</th>
                         <th>Quantity</th>
                         <th>Amount</th>
-                        <th>Balance</th>
+                        <th>Amount paid</th>
                     </thead>
                 </table>
             </div>

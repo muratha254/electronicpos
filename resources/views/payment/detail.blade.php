@@ -11,9 +11,9 @@
                     <thead>
                         <th width="5%">#</th>
                         <th>Item</th>
-                        <th>Total</th>
-                        <th>Balance</th>
+                        <th>Item price</th>
                         <th>Paid</th>
+                        <th>Balance</th>
                         <th>Status</th>
                     </thead>
                 </table>

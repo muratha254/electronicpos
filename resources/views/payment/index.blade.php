@@ -120,8 +120,8 @@
                 {data: 'DT_RowIndex', searchable: false, sortable: false},
                 {data: 'nama_produk'},
                 {data: 'price'},
-                {data: 'balance'},
                 {data: 'total'},
+                {data: 'balance'},
                 {data: 'status'},
             ]
         });

@@ -186,9 +186,9 @@ class PaymentController extends Controller
 
         $detail = PaymentItem::select(
             'payment_items.id',
-            'invoice_items.amount as debit',
+            'invoice_items.amount as credit',
             'payment_items.amount as paid',
-            'invoice_items.balance as credit',
+            'invoice_items.balance as debit',
             'produk.nama_produk'
         )
         ->leftJoin('invoice_items', 'payment_items.invoice_id', '=', 'invoice_items.invoice_id')
