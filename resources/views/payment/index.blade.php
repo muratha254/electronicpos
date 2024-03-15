@@ -199,7 +199,7 @@
 
 
             var printWindow = window.open('', '_target');
-            printWindow.document.write('<html><head><title>PURCHASE LIST</title></head><body>');
+            printWindow.document.write('<html><head><title>PAYMENT LIST</title></head><body>');
             var imagePath = '{{ asset('images/utamaduni.png') }}';
            var startDate = $('#start_date').val();
             var endDate = $('#end_date').val();

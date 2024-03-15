@@ -64,6 +64,10 @@
                         <td>Means of payment</td>
                         <td> : {{ $supplier->mop ?? '' }}</td>
                     </tr>
+
+                    <div class="box-header with-border">
+                        <button class="btn btn-warning btn-flat" id="printButton">Print payment</button>
+                    </div>
                 </table>
             </div>
             <div class="box-body">
@@ -103,7 +107,7 @@
 
             <form action="" method="post">
                 @csrf
-                <table class="table table-bordered table-striped">
+                <table id="yourDataTable" class="table table-bordered table-striped">
                     <thead>
                         <tr>
                             <th>Invoice Number</th>
@@ -118,7 +122,7 @@
                             <tr>
                                 <td>{{ $item->uniqid }}</td>
                                 <td>{{ $item->nama_produk }}</td>
-                                <td>{{ $item->amount }}</td>
+                                <td>{{ $item->amount_owed }}</td>
                                 <td class="balance">{{ $item->real_balance - $item->amount_paid }}</td>
                                 <td>
                                     <input type="number" class="form-control amount-to-pay" data-invoice-id="{{ $item->id }}" value="{{ old('amount_to_pay.'.$item->id, 0) }}" min="0" max="{{ $item->real_balance }}" step="0.01">
@@ -201,6 +205,62 @@
             $('.form-pembelian').submit();
         });
     });
+
+
+    $('#printButton').on('click', function () {
+        var dataTable = $('#yourDataTable').DataTable();
+        if (dataTable.data().any()) {
+            var data = dataTable.rows().data().toArray();
+
+            var totalAmount = 0;
+
+            var tableHtml = '<table border="1" style="border-collapse: collapse;">';
+            tableHtml += '<thead><tr><th>Invoice Number</th><th>Description</th><th>Total Amount</th><th>Amount due</th></tr></thead>';
+            tableHtml += '<tbody>';
+
+            data.forEach(function (row) {
+                totalAmount += parseFloat(row[2]);
+                tableHtml += '<tr>';
+                tableHtml += '<td>' + row[0] + '</td>';
+                tableHtml += '<td>' + row[1] + '</td>';
+                tableHtml += '<td>' + row[2] + '</td>';
+                tableHtml += '<td>' + row[3] + '</td>';
+                tableHtml += '</tr>';
+            });
+
+            tableHtml += '</tbody>';
+            
+            // Calculate total balance
+            var totalBalance = data.reduce(function (acc, curr) {
+                return acc + parseFloat(curr[3]);
+            }, 0);
+
+            tableHtml += '<tfoot><tr><td colspan="2">Supplier: {{ $supplier->nama ?? "" }}</td><td>Total Amount: ' + totalAmount.toFixed(2) + '</td><td>Total Balance: ' + totalBalance.toFixed(2) + '</td></tr></tfoot>';
+            tableHtml += '</table>';
+
+            var printWindow = window.open('', '_target');
+            printWindow.document.write('<html><head><title>PAYMENT LIST</title></head><body>');
+            var imagePath = '{{ asset('images/utamaduni.png') }}';
+            var startDate = $('#start_date').val();
+            var endDate = $('#end_date').val();
+
+            printWindow.document.write('<div style="display: inline-block;margin: 20px;">');
+            printWindow.document.write('<img src="' + imagePath + '" style="width: 60px; height: 60px;" alt="Example Image">');
+            printWindow.document.write('<h2 style="display: inline-block; margin-left: 10px;">UTAMADUNI CRAFT CENTER</h2>');
+            printWindow.document.write('</div>');
+            printWindow.document.write('</br>');
+            printWindow.document.write('<div style="display: inline-block;">');
+            printWindow.document.write('</div>');
+            printWindow.document.write(tableHtml);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        } else {
+            alert('No data available to print.');
+        }
+    });
+
+
 
 </script>
 @endpush

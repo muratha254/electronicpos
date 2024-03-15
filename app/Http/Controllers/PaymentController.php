@@ -107,8 +107,12 @@ class PaymentController extends Controller
         $supplier = Supplier::where('id_supplier','=',$id)->first();
         $diskon = Pembelian::find($id_pembelian)->diskon ?? 0;
 
-        $left = InvoiceItem::where('supplier_id', '=', $id)->where('invoice_items.status', '=', null)
-        ->orWhere('invoice_items.status', '!=', 'Full paid')->sum('amount');
+        $left = InvoiceItem::where('supplier_id', $id)
+        ->where(function ($query) {
+            $query->whereNull('invoice_items.status')
+                ->orWhere('invoice_items.status', '!=', 'Full paid');
+        })
+        ->sum(DB::raw('amount * quantity'));
 
         $right = InvoiceItem::where('supplier_id', '=', $id)->where('invoice_items.status', '=', null)
         ->orWhere('invoice_items.balance', '!=', null)->sum('balance');
@@ -118,13 +122,15 @@ class PaymentController extends Controller
         $invoiceItems = InvoiceItem::join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
         ->join('produk', 'invoice_items.produk_id', '=', 'produk.id_produk')
         ->select('produk.*', 'invoices.*', 'invoice_items.*')
-        ->selectRaw('invoice_items.amount - invoice_items.balance as real_balance')
-        ->where('invoice_items.supplier_id', '=', $id)
+        ->selectRaw('invoice_items.amount * invoice_items.quantity - invoice_items.balance as real_balance')
+        ->selectRaw('invoice_items.amount * invoice_items.quantity as amount_owed')
+        ->where('invoice_items.supplier_id', $id)
         ->where(function ($query) {
             $query->whereNull('invoice_items.status')
-                  ->orWhere('invoice_items.status', '!=', 'Full paid');
+                ->orWhere('invoice_items.status', '!=', 'Full paid');
         })
         ->get();
+    
     
         return view('payment_detail.index', compact('id_pembelian', 'produk', 'supplier', 'diskon', 'balance', 'invoiceItems'));
     }
@@ -160,7 +166,7 @@ class PaymentController extends Controller
                 ]);
         
                 // Check if amount_to_pay is less than or equal to the total amount
-                $status = ($item->amount_to_pay + $invoice->balance < $invoice->amount) ? 'Partially paid' : 'Fully paid';
+                $status = ($item->amount_to_pay * $invoice->quantity + $invoice->balance < $invoice->amount) ? 'Partially paid' : 'Fully paid';
         
                 InvoiceItem::where('id', $item->invoice_id)
                     ->where('supplier_id', $supplier_id)
