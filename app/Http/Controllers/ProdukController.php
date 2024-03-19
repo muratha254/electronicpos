@@ -7,6 +7,8 @@ use App\Models\Shop;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use App\Models\Produk;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use PDF;
 
 class ProdukController extends Controller
@@ -83,13 +85,35 @@ class ProdukController extends Controller
      */
     public function store(Request $request)
     {
+        // Calculate kode_produk
         $produk = Produk::latest()->first() ?? new Produk();
-        $request['kode_produk'] = 'P'. tambah_nol_didepan((int)$produk->id_produk +1, 6);
-
+        $request['kode_produk'] = 'P' . tambah_nol_didepan((int)$produk->id_produk + 1, 6);
+    
+        // Create Produk
         $produk = Produk::create($request->all());
-
+    
+        // Create Invoice
+        $total = $request['stok'] > 0 ? $request['stok'] * $request['harga_beli'] : $request['harga_beli'];
+        $invoice = Invoice::create([
+            'id_supplier' => $request['id_supplier'],
+            'total' => $total,
+        ]);
+    
+        // Create InvoiceItem
+        $invoiceItem = InvoiceItem::create([
+            'uniqid' => uniqid(),
+            'quantity' => $request['stok'],
+            'amount' => $request['harga_beli'],
+            'balance' => 0,
+            'status' => 'Not paid',
+            'produk_id' => $produk->id_produk,
+            'supplier_id' => $request['id_supplier'],
+            'invoice_id' => $invoice->id,
+        ]);
+    
         return response()->json('Data saved successfully', 200);
     }
+    
 
     /**
      * Display the specified resource.

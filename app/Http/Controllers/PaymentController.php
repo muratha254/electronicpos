@@ -159,14 +159,16 @@ class PaymentController extends Controller
         
                 $invoice = InvoiceItem::where('id', '=', $item->invoice_id)->first();
         
-                PaymentItem::create([
-                    'amount' => $item->amount_to_pay,
-                    'payment_id' => $payment->id,
-                    'invoice_id' => $invoice->invoice_id,
-                ]);
+                if($item->amount_to_pay > 0) {
+                    PaymentItem::create([
+                        'amount' => $item->amount_to_pay,
+                        'payment_id' => $payment->id,
+                        'invoice_id' => $invoice->invoice_id,
+                    ]);
+                }
         
                 // Check if amount_to_pay is less than or equal to the total amount
-                $status = ($item->amount_to_pay * $invoice->quantity + $invoice->balance < $invoice->amount) ? 'Partially paid' : 'Fully paid';
+                $status = ($invoice->amount * $invoice->quantity - $invoice->balance > $item->amount_to_pay) ? 'Partially paid' : 'Fully paid';
         
                 InvoiceItem::where('id', $item->invoice_id)
                     ->where('supplier_id', $supplier_id)
@@ -192,16 +194,16 @@ class PaymentController extends Controller
 
         $detail = PaymentItem::select(
             'payment_items.id',
+            'payment_items.payment_id as rId',
+            'invoice_items.*',
             'invoice_items.amount as credit',
             'payment_items.amount as paid',
             'invoice_items.balance as debit',
-            'produk.nama_produk'
+            'invoice_items.quantity as quantity',
         )
-        ->leftJoin('invoice_items', 'payment_items.invoice_id', '=', 'invoice_items.invoice_id')
-        ->leftJoin('produk', 'invoice_items.supplier_id', '=', 'produk.id_supplier')
-        ->where('payment_items.payment_id', '=', $id)
-        ->groupBy('payment_items.id', 'invoice_items.amount','payment_items.amount', 'invoice_items.balance', 'produk.nama_produk')
-        ->get();         
+        ->join('invoice_items', 'payment_items.invoice_id', '=', 'invoice_items.invoice_id')
+        ->where('payment_items.payment_id', $id)
+        ->get();
         
                 
         
@@ -213,13 +215,15 @@ class PaymentController extends Controller
             ->of($detail)
             ->addIndexColumn()
             ->addColumn('kode_produk', function ($detail) {
-                return '<span class="label label-success">'. $detail->kode_produk .'</span>';
+                $name = Produk::where('id_produk', '=', $detail->produk_id)->first();
+                return $name->kode_produk;
             })
             ->addColumn('price', function ($detail) {
-                return $detail->credit;
+                return $detail->credit * $detail->quantity;
             })
             ->addColumn('nama_produk', function ($detail) {
-                return $detail->nama_produk;
+                $name = Produk::where('id_produk', '=', $detail->produk_id)->first();
+                return $name->nama_produk;
             })
             ->addColumn('nama', function ($detail) {
                 return $detail->amount;
@@ -229,7 +233,7 @@ class PaymentController extends Controller
             })
             ->addColumn('status', function ($detail) {
                 $status = '';
-                $balance = $detail->credit - $detail->debit;
+                $balance = $detail->quantity * $detail->credit - $detail->paid;
                 if ($balance == 0) {
                     $status = 'Fully Paid';
                 } elseif ($balance > 0) {
@@ -241,7 +245,7 @@ class PaymentController extends Controller
                 return $status;
             })
             ->addColumn('balance', function ($detail) {
-                $balance = $detail->credit - $detail->debit;
+                $balance = $detail->quantity * $detail->credit - $detail->paid;
 
                 return $balance;
             })

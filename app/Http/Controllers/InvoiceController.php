@@ -77,7 +77,6 @@ class InvoiceController extends Controller
     public function show($id)
     {
 
-
         $data = InvoiceItem::with('produk')->where('invoice_id', $id)->get();
 
 
