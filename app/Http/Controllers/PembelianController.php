@@ -113,10 +113,6 @@ class PembelianController extends Controller
         $pembelian->purchasedate2 = $request->purchasedate2;
         $pembelian->update();
 
-        $invoice = Invoice::create([
-            'id_supplier'=>$pembelian->id_supplier,
-            'total'=>$request->total,
-        ]);
 
         $detail = PembelianDetail::where('id_pembelian', $pembelian->id_pembelian)->get();
 
@@ -125,17 +121,6 @@ class PembelianController extends Controller
             $produk = Produk::find($item->id_produk);
             $produk->stok += $item->jumlah;
             $produk->update();
-
-            $invoiceItem = InvoiceItem::create([
-                'uniqid'=>uniqid(),
-                'quantity'=>$item->jumlah,
-                'amount'=>$item->harga_beli,
-                'balance'=>0,
-                'status'=>'Not paid',
-                'produk_id'=>$item->id_produk,
-                'supplier_id'=>$pembelian->id_supplier,
-                'invoice_id'=>$invoice->id,
-            ]);
         }
 
 

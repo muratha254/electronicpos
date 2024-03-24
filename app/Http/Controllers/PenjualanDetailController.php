@@ -6,6 +6,7 @@ use App\Models\Member;
 use App\Models\Penjualan;
 use App\Models\PenjualanDetail;
 use App\Models\Produk;
+use App\Models\Supplier;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 
@@ -13,16 +14,19 @@ class PenjualanDetailController extends Controller
 {
     public function index()
     {
-        $produk = Produk::orderBy('nama_produk')->get();
+        $idSupplier = session('id_supplier');
+        $produk = Produk::where('id_supplier','=',$idSupplier)->orderBy('nama_produk')->get();
         $member = Member::orderBy('nama')->get();
         $diskon = Setting::first()->diskon ?? 0;
+
+        $supplier = Supplier::find(session('id_supplier'));
 
         // Check whether there are any transactions in progress
         if ($id_penjualan = session('id_penjualan')) {
             $penjualan = Penjualan::find($id_penjualan);
             $memberSelected = $penjualan->member ?? new Member();
 
-            return view('penjualan_detail.index', compact('produk', 'member', 'diskon', 'id_penjualan', 'penjualan', 'memberSelected'));
+            return view('penjualan_detail.index', compact('produk', 'member', 'diskon', 'id_penjualan', 'penjualan', 'memberSelected', 'supplier'));
         } else {
             if (auth()->user()->level == 1) {
                 return redirect()->route('transaksi.baru');
@@ -50,6 +54,7 @@ class PenjualanDetailController extends Controller
             $row['jumlah']      = '<input type="number" class="form-control input-sm quantity" data-id="'. $item->id_penjualan_detail .'" value="'. $item->jumlah .'">';
             $row['diskon']      = $item->diskon . '%';
             $row['subtotal']    = 'ksh '. format_uang($item->subtotal);
+            $row['stok'] = $item->produk['stok'];
             $row['aksi']        = '<div class="btn-group">
                                     <button onclick="deleteData(`'. route('transaksi.destroy', $item->id_penjualan_detail) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
                                 </div>';
@@ -67,6 +72,7 @@ class PenjualanDetailController extends Controller
             'jumlah'      => '',
             'diskon'      => '',
             'subtotal'    => '',
+            'stok'    => '',
             'aksi'        => '',
         ];
 

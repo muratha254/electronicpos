@@ -2,7 +2,7 @@
 @extends('layouts.master')
 
 @section('title')
-Sales Transactions
+Sales Transactions for {{$supplier->nama}}
 @endsection
 
 @push('css')
@@ -63,8 +63,6 @@ Sales Transactions
                         <label for="totalrp" class="col-lg-2 col-form-label">Sales Date:</label>
                         <div class="col-lg-3">
                              <input type="date" id="saledate" class="form-control" name="saledate" value="{{ \Carbon\Carbon::now()->toDateString() }}">
-
-                           
                              
                         </div>
                     </div>
@@ -113,6 +111,7 @@ Sales Transactions
                             <input type="hidden" name="total" id="total">
                             <input type="hidden" name="total_item" id="total_item">
                             <input type="hidden" name="bayar" id="bayar">
+                            <input type="hidden" name="id_supplier" value="{{ $supplier->id_supplier }}">
                             <input type="hidden" name="id_member" id="id_member" value="{{ $memberSelected->id_member }}">
                             <input type="date" id="saledate2" class="hiddendatepicker" name="saledate2" >
                              <input type="hidden" name="ReceiptNo" id="ReceiptNo">
