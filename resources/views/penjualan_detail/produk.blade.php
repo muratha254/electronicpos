@@ -14,7 +14,6 @@
                         <th>Name</th>
                         <th>Purchase Price</th>
                         <th>Selling Price</th>
-                        <th>Remaining stock</th>
                         <th><i class="fa fa-cog"></i></th>
                     </thead>
                     <tbody>
@@ -25,7 +24,6 @@
                                 <td>{{ $item->nama_produk }}</td>
                                 <td>{{ $item->harga_beli }}</td>
                                  <td>{{ $item->harga_jual }}</td>
-                                 <td>{{ $item->stok }}</td>
                                 <td>
                                     <a href="#" class="btn btn-primary btn-xs btn-flat"
                                         onclick="pilihProduk('{{ $item->id_produk }}', '{{ $item->kode_produk }}')">

@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Penjualan;
 use App\Models\PenjualanDetail;
 use App\Models\Produk;
-use App\Models\Setting;
-use App\Models\Supplier;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use PDF;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 
 class PenjualanController extends Controller
@@ -21,89 +21,79 @@ class PenjualanController extends Controller
         $query = Penjualan::query();
 
         if ($request->filled('start_date')) {
-            $query->whereDate('created_at', '>=', $request->input('start_date'));
+            $query->whereDate('saledate', '>=', $request->input('start_date'));
         }
 
         if ($request->filled('end_date')) {
-            $query->whereDate('created_at', '<=', $request->input('end_date'));
+            $query->whereDate('saledate', '<=', $request->input('end_date'));
         }
 
         $penjualans = $query->get();
 
-        $supplier = Supplier::orderBy('nama')->get();
-
-        return view('penjualan.index', compact('penjualans','supplier'));
+        return view('penjualan.index', compact('penjualans'));
     }
         
    
-    public function data(Request $request)
-    {
-    
-        $query = Penjualan::with('member')->orderBy('id_penjualan', 'desc');
+public function data(Request $request)
+{
 
-        // Date Filtering
-        if ($request->filled('start_date')) {
-            $query->whereDate('created_at', '>=', $request->input('start_date'));
-        }
+  
+    $query = Penjualan::with('member')->orderBy('id_penjualan', 'desc');
 
-        if ($request->filled('end_date')) {
-            $query->whereDate('created_at', '<=', $request->input('end_date'));
-        }
-
-        $penjualan = $query->get();
-
-        return datatables()
-            ->of($penjualan)
-            ->addIndexColumn()
-            ->addColumn('saledate', function ($penjualan) {
-                return date_format(date_create($penjualan->created_at),'D dS M Y');
-            })
-            ->addColumn('total_item', function ($penjualan) {
-                return format_uang($penjualan->total_item);
-            })
-            ->addColumn('total_harga', function ($penjualan) {
-                return 'Ksh ' . format_uang($penjualan->total_harga);
-            })
-            ->addColumn('bayar', function ($penjualan) {
-                return 'Ksh ' . format_uang($penjualan->bayar);
-            })
-            ->addColumn('tanggal', function ($penjualan) {
-                return tanggal_indonesia($penjualan->created_at, false);
-            })
-            ->addColumn('kode_member', function ($penjualan) {
-                $member = $penjualan->member->kode_member ?? '';
-                return '<span class="label label-success">' . $member . '</spa>';
-            })
-            ->editColumn('diskon', function ($penjualan) {
-                return $penjualan->diskon . '%';
-            })
-            ->editColumn('kasir', function ($penjualan) {
-                return $penjualan->user->name ?? '';
-            })
-            ->addColumn('aksi', function ($penjualan) {
-                return '
-                <div class="btn-group">
-                    <button onclick="showDetail(`' . route('penjualan.show', $penjualan->id_penjualan) . '`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-eye"></i></button>
-                    <button onclick="deleteData(`' . route('penjualan.destroy', $penjualan->id_penjualan) . '`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
-                </div>
-                ';
-            })
-
-
-            ->rawColumns(['aksi', 'kode_member'])
-            ->make(true);
+    // Date Filtering
+    if ($request->filled('start_date')) {
+        $query->whereDate('saledate', '>=', $request->input('start_date'));
     }
+
+    if ($request->filled('end_date')) {
+        $query->whereDate('saledate', '<=', $request->input('end_date'));
+    }
+
+    $penjualan = $query->get();
+
+    return datatables()
+        ->of($penjualan)
+        ->addIndexColumn()
+        ->addColumn('total_item', function ($penjualan) {
+            return format_uang($penjualan->total_item);
+        })
+        ->addColumn('total_harga', function ($penjualan) {
+            return 'Ksh ' . format_uang($penjualan->total_harga);
+        })
+        ->addColumn('bayar', function ($penjualan) {
+            return 'Ksh ' . format_uang($penjualan->bayar);
+        })
+        ->addColumn('tanggal', function ($penjualan) {
+            return tanggal_indonesia($penjualan->created_at, false);
+        })
+        ->addColumn('kode_member', function ($penjualan) {
+            $member = $penjualan->member->kode_member ?? '';
+            return '<span class="label label-success">' . $member . '</spa>';
+        })
+        ->editColumn('diskon', function ($penjualan) {
+            return $penjualan->diskon . '%';
+        })
+        ->editColumn('kasir', function ($penjualan) {
+            return $penjualan->user->name ?? '';
+        })
+        ->addColumn('aksi', function ($penjualan) {
+            return '
+            <div class="btn-group">
+                <button onclick="showDetail(`' . route('penjualan.show', $penjualan->id_penjualan) . '`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-eye"></i></button>
+                <button onclick="deleteData(`' . route('penjualan.destroy', $penjualan->id_penjualan) . '`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
+            </div>
+            ';
+        })
+
+
+        ->rawColumns(['aksi', 'kode_member'])
+        ->make(true);
+}
 
    
 
-    public function create(Request $request)
+    public function create()
     {
-
-        $idSupplier = $request->query('id_supplier');
-
-        session(['id_supplier' => $idSupplier]);
-
-
         $penjualan = new Penjualan();
        // $penjualan->id_member = null;
         $penjualan->total_item = 0;
@@ -112,22 +102,23 @@ class PenjualanController extends Controller
         $penjualan->bayar = 0;
         $penjualan->diterima = 0;
         $penjualan->receiptno=0;
-        $penjualan->created_at = Carbon::now()->toDateString();
+        $penjualan->saledate = Carbon::now()->toDateString();
        // $penjualan->saledate = 2023-12-27;
 
         $penjualan->id_user = auth()->id();
         $penjualan->save();
 
         session(['id_penjualan' => $penjualan->id_penjualan]);
-        
         return redirect()->route('transaksi.index');
     }
 
     public function store(Request $request)
     {
         $request->validate([
-        'ReceiptNo' => 'required|string',
-    ]);
+            'ReceiptNo' => 'required|string',
+            // Add any additional validation rules as needed
+        ]);
+
         $penjualan = Penjualan::findOrFail($request->id_penjualan);
         $penjualan->id_member = $request->id_member;
         $penjualan->total_item = $request->total_item;
@@ -138,38 +129,54 @@ class PenjualanController extends Controller
         $penjualan->created_at = $request->saledate2;
         $penjualan->diterima = $request->diterima;
         $penjualan->update();
+        
+        $details = PenjualanDetail::where('id_penjualan', $penjualan->id_penjualan)
+                    ->join('produk', 'penjualan_detail.id_produk', '=', 'produk.id_produk')
+                    ->get()
+                    ->groupBy('produk.id_supplier');            
 
-        $invoice = Invoice::create([
-            'id_supplier'=>$request->id_supplier,
-            'total'=>$request->total,
-        ]);
 
+        foreach ($details as $supplierId => $items) {
+            // Create invoice for each supplier
+            $invoice = new Invoice();
+            $invoice->total = 0; // Initialize total
+            $invoice->id_supplier = $supplierId;
+            $invoice->save();
 
-        $detail = PenjualanDetail::where('id_penjualan', $penjualan->id_penjualan)->get();
+            foreach ($items as $item) {
+                // Update PenjualanDetail
+                $item->diskon = $request->diskon;
+                $item->update();
 
-        foreach ($detail as $item) {
-            $item->diskon = $request->diskon;
-            
-            $item->update();
+                // Update Produk stok
+                $produk = Produk::find($item->id_produk);
+                $produk->stok -= $item->jumlah;
+                $produk->update();
 
-            $produk = Produk::find($item->id_produk);
-            $produk->stok -= $item->jumlah;
-            $produk->update();
+                // Create invoice item
+                $invoiceItem = new InvoiceItem();
+                $invoiceItem->produk_id = $item->id_produk;
+                $invoiceItem->supplier_id = $supplierId;
+                $invoiceItem->invoice_id = $invoice->id;
+                $invoiceItem->quantity = $item->jumlah;
+                // Calculate amount for the invoice item
+                $amount = $item->jumlah * $produk->harga_jual;
+                $invoiceItem->amount = $amount;
+                $invoiceItem->save();
 
-            $invoiceItem = InvoiceItem::create([
-                'uniqid'=>uniqid(),
-                'quantity'=>$item->jumlah,
-                'amount'=>$produk->harga_beli,
-                'balance'=>0,
-                'status'=>'Not paid',
-                'produk_id'=>$item->id_produk,
-                'supplier_id'=>$request->id_supplier,
-                'invoice_id'=>$invoice->id,
-            ]);
+                // Update invoice total
+                $invoice->total += $amount;
+            }
+
+            // Update invoice total
+            $invoice->save();
         }
+    
 
+    
         return redirect()->route('transaksi.selesai');
     }
+    
 
     public function show($id)
     {
@@ -196,7 +203,6 @@ class PenjualanController extends Controller
             ->rawColumns(['kode_produk'])
             ->make(true);
     }
-
     // visit "codeastro" for more projects!
     public function destroy($id)
     {

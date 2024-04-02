@@ -20,7 +20,7 @@
                 <div class="box-header with-border">
                     <button onclick="updatePeriode()" class="btn btn-primary btn-flat"><i class="fa fa-plus-circle"></i> Search By Date</button>
                     <button class="btn btn-warning btn-flat" id="printButton">Print Invoice</button>
-                    <button onclick="addForm()" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> New Transaction</button>
+                    <a href="{{ route('transaksi.baru') }}" class="btn btn-primary btn-flat">New Transaction</a>
                 </div>
 
                 <div class="box-body table-responsive">
@@ -50,7 +50,6 @@
         </div>
     </div>
 
-    @includeIf('penjualan.supplier')
     @includeIf('penjualan.detail')
     @includeIf('penjualan.form')
 @endsection
@@ -227,10 +226,6 @@
 
         function updatePeriode() {
             $('#modal-form').modal('show');
-        }
-
-        function addForm() {
-            $('#modal-supplier').modal('show');
         }
     </script>
 @endpush
