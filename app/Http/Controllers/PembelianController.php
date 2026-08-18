@@ -38,6 +38,11 @@ class PembelianController extends Controller
 
         $query = Pembelian::orderBy('id_pembelian', 'desc');
 
+        // Filter by current shop
+        $shopId = session('current_shop_id');
+        if ($shopId) {
+            $query->where('shop_id', $shopId);
+        }
 
         // Date Filtering
         if ($request->filled('start_date')) {
@@ -68,16 +73,20 @@ class PembelianController extends Controller
                 ->addColumn('supplier', function ($pembelian) {
                     return $pembelian->supplier->nama;
                 })
-                ->editColumn('diskon', function ($pembelian) {
-                    return $pembelian->diskon . '%';
+                ->editColumn('reorder', function ($pembelian) {
+                    return $pembelian->reorder . '%';
                 })
                 ->addColumn('aksi', function ($pembelian) {
-                    return '
-                    <div class="btn-group">
-                        <button onclick="showDetail(`'. route('pembelian.show', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-eye"></i></button>
-                        <button onclick="deleteData(`'. route('pembelian.destroy', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
-                    </div>
-                    ';
+                    $u = auth()->user();
+                    $buttons = '<div class="btn-group">';
+                    if ($u && ($u->inv_read ?? true)) {
+                        $buttons .= '<button onclick="showDetail(`'. route('pembelian.show', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-eye"></i></button>';
+                    }
+                    if ($u && ($u->inv_delete ?? false)) {
+                        $buttons .= '<button onclick="deleteData(`'. route('pembelian.destroy', $pembelian->id_pembelian) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>';
+                    }
+                    $buttons .= '</div>';
+                    return $buttons;
                 })
                 ->rawColumns(['aksi'])
                 ->make(true);
@@ -91,9 +100,13 @@ class PembelianController extends Controller
         $pembelian->id_supplier = $id;
         $pembelian->total_item  = 0;
         $pembelian->total_harga = 0;
-        $pembelian->diskon      = 0;
+        $pembelian->reorder      = 0;
         $pembelian->bayar       = 0;
         $pembelian->purchasedate2 = $purchasedate2;
+        $shopId = session('current_shop_id');
+        if ($shopId) {
+            $pembelian->shop_id = $shopId;
+        }
         $pembelian->save();
 
         session(['id_pembelian' => $pembelian->id_pembelian]);
@@ -108,7 +121,7 @@ class PembelianController extends Controller
         $pembelian = Pembelian::findOrFail($request->id_pembelian);
         $pembelian->total_item = $request->total_item;
         $pembelian->total_harga = $request->total;
-        $pembelian->diskon = $request->diskon;
+        $pembelian->reorder = $request->reorder;
         $pembelian->bayar = $request->bayar;
         $pembelian->purchasedate2 = $request->purchasedate2;
         $pembelian->update();

@@ -26,15 +26,17 @@
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label for="id_kategori" class="col-lg-2 col-lg-offset-1 control-label">Mean of Payment</label>
+                        <label for="email" class="col-lg-2 col-lg-offset-1 control-label">Email</label>
                         <div class="col-lg-6">
-                            <select name="mop" id="mop" class="form-control" required>
-                                <option value="">Select payment mean</option>
-                                 <option value="Consignment">Consignment</option>
-                                  <option value="Cash">Cash</option>
-                               
-                            </select>
+                            <input type="email" name="email" id="email" class="form-control" placeholder="Optional">
                             <span class="help-block with-errors"></span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="opening_balance" class="col-lg-2 col-lg-offset-1 control-label">Opening Balance</label>
+                        <div class="col-lg-6">
+                            <input type="number" name="opening_balance" id="opening_balance" class="form-control" value="0" step="0.01" min="0">
+                            <span class="help-block with-errors">Enter the initial balance for this supplier (default: 0)</span>
                         </div>
                     </div>
                     <div class="form-group row">

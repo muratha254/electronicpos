@@ -35,7 +35,7 @@
                             <span class="help-block with-errors"></span>
                             <br>
                             <div class="tampil-foto">
-                                <img src="{{ url($profil->foto ?? '/') }}" width="200">
+                                <img src="{{ user_avatar_url($profil) }}" width="200">
                             </div>
                         </div>
                     </div>

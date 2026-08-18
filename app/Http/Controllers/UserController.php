@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Shop;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -20,53 +22,139 @@ class UserController extends Controller
         return datatables()
             ->of($user)
             ->addIndexColumn()
-            ->addColumn('aksi', function ($user) {
-                return '
-                <div class="btn-group">
-                    <button type="button" onclick="editForm(`'. route('user.update', $user->id) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-pencil"></i></button>
-                    <button type="button" onclick="deleteData(`'. route('user.destroy', $user->id) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
-                </div>
-                ';
+            ->addColumn('role', function ($user) {
+                return $user->role ?: 'cashier';
             })
-            ->rawColumns(['aksi'])
+            ->addColumn('username', function ($user) {
+                $u = $user->username ?? '';
+
+                return $u !== '' ? e($u) : '<span class="text-muted">—</span>';
+            })
+            ->addColumn('permissions', function ($user) {
+                $perms = [];
+                if ($user->can_create) $perms[] = 'C';
+                if ($user->can_read) $perms[] = 'R';
+                if ($user->can_update) $perms[] = 'U';
+                if ($user->can_delete) $perms[] = 'D';
+                $global = implode('', $perms);
+                $inv = [];
+                if ($user->inv_create ?? false) $inv[] = 'C';
+                if ($user->inv_read ?? true) $inv[] = 'R';
+                if ($user->inv_update ?? false) $inv[] = 'U';
+                if ($user->inv_delete ?? false) $inv[] = 'D';
+                $sal = [];
+                if ($user->sal_create ?? false) $sal[] = 'C';
+                if ($user->sal_read ?? true) $sal[] = 'R';
+                if ($user->sal_update ?? false) $sal[] = 'U';
+                if ($user->sal_delete ?? false) $sal[] = 'D';
+                $exp = [];
+                if ($user->exp_create ?? false) $exp[] = 'C';
+                if ($user->exp_read ?? true) $exp[] = 'R';
+                if ($user->exp_update ?? false) $exp[] = 'U';
+                if ($user->exp_delete ?? false) $exp[] = 'D';
+                $rep = [];
+                if ($user->rep_create ?? false) $rep[] = 'C';
+                if ($user->rep_read ?? true) $rep[] = 'R';
+                if ($user->rep_update ?? false) $rep[] = 'U';
+                if ($user->rep_delete ?? false) $rep[] = 'D';
+                $pay = [];
+                if ($user->pay_create ?? false) $pay[] = 'C';
+                if ($user->pay_read ?? false) $pay[] = 'R';
+                if ($user->pay_update ?? false) $pay[] = 'U';
+                if ($user->pay_delete ?? false) $pay[] = 'D';
+                return 'Global: ' . $global
+                    . '<br>Inventory: ' . implode('', $inv)
+                    . '<br>Sales: ' . implode('', $sal)
+                    . '<br>Expense: ' . implode('', $exp)
+                    . '<br>Reports: ' . implode('', $rep)
+                    . '<br>Consignment: ' . implode('', [
+                        ($user->con_create ?? false) ? 'C' : null,
+                        ($user->con_read ?? false) ? 'R' : null,
+                        ($user->con_update ?? false) ? 'U' : null,
+                        ($user->con_delete ?? false) ? 'D' : null,
+                    ])
+                    . '<br>Payroll: ' . implode('', $pay);
+            })
+            ->addColumn('aksi', function ($user) {
+                $u = auth()->user();
+                $buttons = '<div class="btn-group">';
+                if ($u && $u->can_update) {
+                    $buttons .= '<button type="button" onclick="editForm(`'. route('user.update', $user->id) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-pencil"></i></button>';
+                }
+                if ($u && $u->can_delete) {
+                    $buttons .= '<button type="button" onclick="deleteData(`'. route('user.destroy', $user->id) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>';
+                }
+                $buttons .= '</div>';
+                return $buttons;
+            })
+            ->rawColumns(['aksi', 'permissions', 'username'])
             ->make(true);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
         $user = new User();
         $user->name = $request->name;
         $user->email = $request->email;
+        $username = trim((string) $request->input('username', ''));
+        if ($username !== '') {
+            $request->merge(['username' => $username]);
+            $request->validate([
+                'username' => ['required', 'string', 'max:191', 'unique:users,username'],
+            ]);
+            $user->username = $username;
+        } else {
+            $user->username = null;
+        }
         $user->password = bcrypt($request->password);
-        $user->level = 2;
+        $user->role = $request->input('role', 'cashier');
+        // sync legacy numeric level with role
+        $roleLevel = 2;
+        if ($user->role === 'admin') { $roleLevel = 1; }
+        elseif ($user->role === 'manager') { $roleLevel = 2; }
+        else { $roleLevel = 2; }
+        $user->level = $roleLevel;
+        $defaultSalRead = in_array(strtolower((string) $user->role), ['cashier', 'manager'], true);
+        $user->can_create = (bool) $request->input('can_create', false);
+        $user->can_read = (bool) $request->input('can_read', true);
+        $user->can_update = (bool) $request->input('can_update', false);
+        $user->can_delete = (bool) $request->input('can_delete', false);
+        $user->inv_create = (bool) $request->input('inv_create', false);
+        $user->inv_read = (bool) $request->input('inv_read', false);
+        $user->inv_update = (bool) $request->input('inv_update', false);
+        $user->inv_delete = (bool) $request->input('inv_delete', false);
+        $user->sal_create = (bool) $request->input('sal_create', false);
+        $user->sal_read = (bool) $request->input('sal_read', $defaultSalRead);
+        $user->sal_update = (bool) $request->input('sal_update', false);
+        $user->sal_delete = (bool) $request->input('sal_delete', false);
+        $user->exp_create = (bool) $request->input('exp_create', false);
+        $user->exp_read = (bool) $request->input('exp_read', false);
+        $user->exp_update = (bool) $request->input('exp_update', false);
+        $user->exp_delete = (bool) $request->input('exp_delete', false);
+        $user->rep_create = (bool) $request->input('rep_create', false);
+        $user->rep_read = (bool) $request->input('rep_read', false);
+        $user->rep_update = (bool) $request->input('rep_update', false);
+        $user->rep_delete = (bool) $request->input('rep_delete', false);
+        $user->con_create = (bool) $request->input('con_create', false);
+        $user->con_read = (bool) $request->input('con_read', false);
+        $user->con_update = (bool) $request->input('con_update', false);
+        $user->con_delete = (bool) $request->input('con_delete', false);
+        $user->pay_create = (bool) $request->input('pay_create', false);
+        $user->pay_read = (bool) $request->input('pay_read', false);
+        $user->pay_update = (bool) $request->input('pay_update', false);
+        $user->pay_delete = (bool) $request->input('pay_delete', false);
+        $user->shop_id = Shop::preferredSessionShopId() ?? Shop::query()->orderBy('id')->value('id');
         $user->foto = '/img/user.png';
         $user->save();
 
         return response()->json('Data saved successfully', 200);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         $user = User::find($id);
@@ -74,42 +162,73 @@ class UserController extends Controller
         return response()->json($user);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
         $user = User::find($id);
         $user->name = $request->name;
         $user->email = $request->email;
+        if ($request->has('username')) {
+            $username = trim((string) $request->input('username', ''));
+            if ($username !== '') {
+                $request->merge(['username' => $username]);
+                $request->validate([
+                    'username' => ['required', 'string', 'max:191', Rule::unique('users', 'username')->ignore($user->id)],
+                ]);
+                $user->username = $username;
+            } else {
+                $user->username = null;
+            }
+        }
         if ($request->has('password') && $request->password != "") 
             $user->password = bcrypt($request->password);
+        if ($request->filled('role')) {
+            $user->role = $request->input('role');
+        }
+        // sync legacy numeric level with role
+        if ($user->role === 'admin') { $user->level = 1; }
+        elseif ($user->role === 'manager') { $user->level = 2; }
+        else { $user->level = 2; }
+        $user->can_create = (bool) $request->input('can_create', $user->can_create);
+        $user->can_read = (bool) $request->input('can_read', $user->can_read);
+        $user->can_update = (bool) $request->input('can_update', $user->can_update);
+        $user->can_delete = (bool) $request->input('can_delete', $user->can_delete);
+        $user->inv_create = (bool) $request->input('inv_create', $user->inv_create);
+        $user->inv_read = (bool) $request->input('inv_read', $user->inv_read);
+        $user->inv_update = (bool) $request->input('inv_update', $user->inv_update);
+        $user->inv_delete = (bool) $request->input('inv_delete', $user->inv_delete);
+        $user->sal_create = (bool) $request->input('sal_create', $user->sal_create);
+        $user->sal_read = (bool) $request->input('sal_read', $user->sal_read);
+        $user->sal_update = (bool) $request->input('sal_update', $user->sal_update);
+        $user->sal_delete = (bool) $request->input('sal_delete', $user->sal_delete);
+        $user->exp_create = (bool) $request->input('exp_create', $user->exp_create);
+        $user->exp_read = (bool) $request->input('exp_read', $user->exp_read);
+        $user->exp_update = (bool) $request->input('exp_update', $user->exp_update);
+        $user->exp_delete = (bool) $request->input('exp_delete', $user->exp_delete);
+        $user->rep_create = (bool) $request->input('rep_create', $user->rep_create);
+        $user->rep_read = (bool) $request->input('rep_read', $user->rep_read);
+        $user->rep_update = (bool) $request->input('rep_update', $user->rep_update);
+        $user->rep_delete = (bool) $request->input('rep_delete', $user->rep_delete);
+        $user->con_create = (bool) $request->input('con_create', $user->con_create);
+        $user->con_read = (bool) $request->input('con_read', $user->con_read);
+        $user->con_update = (bool) $request->input('con_update', $user->con_update);
+        $user->con_delete = (bool) $request->input('con_delete', $user->con_delete);
+        $user->pay_create = (bool) $request->input('pay_create', $user->pay_create ?? false);
+        $user->pay_read = (bool) $request->input('pay_read', $user->pay_read ?? false);
+        $user->pay_update = (bool) $request->input('pay_update', $user->pay_update ?? false);
+        $user->pay_delete = (bool) $request->input('pay_delete', $user->pay_delete ?? false);
+        if (!$user->shop_id) {
+            $user->shop_id = Shop::preferredSessionShopId() ?? Shop::query()->orderBy('id')->value('id');
+        }
         $user->update();
 
         return response()->json('Data saved successfully', 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $user = User::find($id)->delete();

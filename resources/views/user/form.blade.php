@@ -26,6 +26,127 @@
                         </div>
                     </div>
                     <div class="form-group row">
+                        <label for="username" class="col-lg-3 col-lg-offset-1 control-label">Username</label>
+                        <div class="col-lg-6">
+                            <input type="text" name="username" id="username" class="form-control" maxlength="191" autocomplete="off" placeholder="Optional — sign in with this instead of email">
+                            <span class="help-block">Unique if set. Leave empty to use email only at login.</span>
+                            <span class="help-block with-errors"></span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="role" class="col-lg-3 col-lg-offset-1 control-label">Role</label>
+                        <div class="col-lg-6">
+                            <select name="role" id="role" class="form-control" required>
+                                <option value="admin">Admin</option>
+                                <option value="manager">Manager</option>
+                                <option value="cashier" selected>Cashier</option>
+                            </select>
+                            <span class="help-block with-errors"></span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-lg-3 col-lg-offset-1 control-label">Permissions</label>
+                        <div class="col-lg-6">
+                            <strong>Global</strong>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="can_create" value="1"> Create</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="can_read" value="1" checked> Read</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="can_update" value="1"> Update</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="can_delete" value="1"> Delete</label>
+                            </div>
+                            <hr>
+                            <strong>Inventory</strong>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="inv_create" value="1"> Create</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="inv_read" value="1"> Read</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="inv_update" value="1"> Update</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="inv_delete" value="1"> Delete</label>
+                            </div>
+                            <hr>
+                            <strong>Sales</strong>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="sal_create" value="1"> Create</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="sal_read" value="1"> Read</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="sal_update" value="1"> Update</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="sal_delete" value="1"> Delete</label>
+                            </div>
+                            <hr>
+                            <strong>Expense</strong>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="exp_create" value="1"> Create</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="exp_read" value="1"> Read</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="exp_update" value="1"> Update</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="exp_delete" value="1"> Delete</label>
+                            </div>
+                            <hr>
+                            <strong>Reports</strong>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="rep_create" value="1"> Create</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="rep_read" value="1"> Read</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="rep_update" value="1"> Update</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="rep_delete" value="1"> Delete</label>
+                            </div>
+                            <hr>
+                            <strong>Consignment</strong>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="con_create" value="1"> Create</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="con_read" value="1"> Read</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="con_update" value="1"> Update</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="con_delete" value="1"> Delete</label>
+                            </div>
+                            <hr>
+                            <strong>Payroll</strong>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="pay_create" value="1"> Create</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="pay_read" value="1"> Read</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="pay_update" value="1"> Update</label>
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="pay_delete" value="1"> Delete</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row">
                         <label for="password" class="col-lg-3 col-lg-offset-1 control-label">Password</label>
                         <div class="col-lg-6">
                             <input type="password" name="password" id="password" class="form-control" 

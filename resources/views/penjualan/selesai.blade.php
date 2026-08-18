@@ -26,6 +26,16 @@
                 <button class="btn btn-warning btn-flat" onclick="notaBesar('{{ route('transaksi.nota_besar') }}', 'Nota PDF')">Print Invoice</button>
                 @endif
                 <a href="{{ route('transaksi.baru') }}" class="btn btn-primary btn-flat">New Transaction</a>
+                @php
+                    $u = auth()->user();
+                    $showMySales = $u && !$u->hasRole('admin') && !$u->isSuperAdmin()
+                        && ($u->hasRole('cashier') || $u->hasRole('manager')
+                            || (method_exists($u, 'hasModulePermission') && $u->hasModulePermission('sales', 'read')));
+                @endphp
+                @if($showMySales)
+                    <a href="{{ route('penjualan.my-sales-today') }}" class="btn btn-default btn-flat"><i class="fa fa-list"></i> My sales today</a>
+                    <a href="{{ route('produk.catalog') }}" class="btn btn-default btn-flat"><i class="fa fa-cubes"></i> Shop stock</a>
+                @endif
             </div>
         </div>
     </div>

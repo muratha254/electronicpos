@@ -2,30 +2,39 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Supplier;
+use App\Models\PaymentItem;
 
 class Payment extends Model
 {
-    use HasFactory;
+    protected $table = 'payments';
 
-
-    protected $fillable=[
-        'type', 
-        'supplier_id', 
-        'amount', 
-        'date', 
-        'mode', 
-        'reference_number', 
-        'uniqid'
+    protected $fillable = [
+        'amount',
+        'date',
+        'payment_date',
+        'uniqid',
+        'supplier_id',
+        'reference_number',
+        'payment_method',
+        'notes'
     ];
 
-    public function paymentItems(){
-        return $this->hasMany('App\Models\PaymentItem', 'payment_id', 'id');
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'supplier_id' => 'integer',
+        'date' => 'date',
+        'payment_date' => 'date'
+    ];
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class, 'supplier_id', 'id_supplier');
     }
 
-    public function supplier(){
-        return $this->hasOne('App\Models\Supplier', 'id_supplier', 'supplier_id');
+    public function paymentItems()
+    {
+        return $this->hasMany(PaymentItem::class);
     }
-
 }

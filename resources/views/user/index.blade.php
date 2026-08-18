@@ -14,7 +14,10 @@
     <div class="col-lg-12">
         <div class="box">
             <div class="box-header with-border">
+                @php($u = auth()->user())
+                @if($u && (($u->role ?? '') === 'admin' || $u->can_create))
                 <button onclick="addForm('{{ route('user.store') }}')" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> Add New System User</button>
+                @endif
             </div>
             <div class="box-body table-responsive">
                 <table class="table table-stiped table-bordered table-hover">
@@ -22,6 +25,9 @@
                         <th width="5%">#</th>
                         <th>Name</th>
                         <th>Email</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Permissions</th>
                         <th width="15%"><i class="fa fa-cog"></i></th>
                     </thead>
                 </table>
@@ -50,6 +56,9 @@
                 {data: 'DT_RowIndex', searchable: false, sortable: false},
                 {data: 'name'},
                 {data: 'email'},
+                {data: 'username'},
+                {data: 'role'},
+                {data: 'permissions'},
                 {data: 'aksi', searchable: false, sortable: false},
             ]
         });
@@ -96,6 +105,36 @@
             .done((response) => {
                 $('#modal-form [name=name]').val(response.name);
                 $('#modal-form [name=email]').val(response.email);
+                $('#modal-form [name=username]').val(response.username || '');
+                $('#modal-form [name=role]').val(response.role || 'cashier');
+                $('#modal-form [name=can_create]').prop('checked', !!response.can_create);
+                $('#modal-form [name=can_read]').prop('checked', response.can_read !== 0 && response.can_read !== false);
+                $('#modal-form [name=can_update]').prop('checked', !!response.can_update);
+                $('#modal-form [name=can_delete]').prop('checked', !!response.can_delete);
+                $('#modal-form [name=inv_create]').prop('checked', !!response.inv_create);
+                $('#modal-form [name=inv_read]').prop('checked', response.inv_read !== 0 && response.inv_read !== false);
+                $('#modal-form [name=inv_update]').prop('checked', !!response.inv_update);
+                $('#modal-form [name=inv_delete]').prop('checked', !!response.inv_delete);
+                $('#modal-form [name=sal_create]').prop('checked', !!response.sal_create);
+                $('#modal-form [name=sal_read]').prop('checked', response.sal_read !== 0 && response.sal_read !== false);
+                $('#modal-form [name=sal_update]').prop('checked', !!response.sal_update);
+                $('#modal-form [name=sal_delete]').prop('checked', !!response.sal_delete);
+                $('#modal-form [name=exp_create]').prop('checked', !!response.exp_create);
+                $('#modal-form [name=exp_read]').prop('checked', response.exp_read !== 0 && response.exp_read !== false);
+                $('#modal-form [name=exp_update]').prop('checked', !!response.exp_update);
+                $('#modal-form [name=exp_delete]').prop('checked', !!response.exp_delete);
+                $('#modal-form [name=rep_create]').prop('checked', !!response.rep_create);
+                $('#modal-form [name=rep_read]').prop('checked', response.rep_read !== 0 && response.rep_read !== false);
+                $('#modal-form [name=rep_update]').prop('checked', !!response.rep_update);
+                $('#modal-form [name=rep_delete]').prop('checked', !!response.rep_delete);
+                $('#modal-form [name=con_create]').prop('checked', !!response.con_create);
+                $('#modal-form [name=con_read]').prop('checked', response.con_read !== 0 && response.con_read !== false);
+                $('#modal-form [name=con_update]').prop('checked', !!response.con_update);
+                $('#modal-form [name=con_delete]').prop('checked', !!response.con_delete);
+                $('#modal-form [name=pay_create]').prop('checked', !!response.pay_create);
+                $('#modal-form [name=pay_read]').prop('checked', response.pay_read !== 0 && response.pay_read !== false);
+                $('#modal-form [name=pay_update]').prop('checked', !!response.pay_update);
+                $('#modal-form [name=pay_delete]').prop('checked', !!response.pay_delete);
             })
             .fail((errors) => {
                 alert('Unable to display data');

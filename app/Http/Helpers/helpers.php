@@ -4,6 +4,20 @@ function format_uang ($angka) {
     return number_format($angka, 0, ',', ',');
 }
 
+function user_avatar_url($user = null): string
+{
+    $user = $user ?? auth()->user();
+    if (! $user) {
+        return url('/img/user.png');
+    }
+
+    $foto = trim((string) ($user->foto ?? ''));
+    if ($foto !== '' && stripos($foto, 'logo') === false) {
+        return url($foto);
+    }
+
+    return $user->profile_photo_url ?: url('/img/user.png');
+}
 
 
 function terbilang($angka)

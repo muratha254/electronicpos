@@ -81,6 +81,9 @@ class PaymentItemController extends Controller
         $detail->harga_beli = $produk->harga_beli;
         $detail->jumlah = 1;
         $detail->subtotal = $produk->harga_beli;
+        $detail->amount_paid = 0;
+        $detail->balance = $produk->harga_beli;
+        $detail->status = 'Unpaid';
         //$detail->purchasedate2 = $request->purchasedate2;
 
         $detail->save();

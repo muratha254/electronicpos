@@ -1,12 +1,12 @@
 @extends('layouts.master')
 
 @section('title')
-    List of Shops
+    Locations (store & shop)
 @endsection
 
 @section('breadcrumb')
     @parent
-    <li class="active">List of Shop</li>
+    <li class="active">Locations</li>
 @endsection
 
 @section('content')
@@ -14,7 +14,7 @@
     <div class="col-lg-12">
         <div class="box">
             <div class="box-header with-border">
-                <button onclick="addForm('{{ route('shop.store') }}')" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> Add New Shop</button>
+                <button onclick="addForm('{{ route('shop.store') }}')" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> Add location</button>
                 
             </div>
             <div class="box-body table-responsive">
@@ -85,17 +85,18 @@
 
     function addForm(url) {
         $('#modal-form').modal('show');
-        $('#modal-form .modal-title').text('Add Shop');
+        $('#modal-form .modal-title').text('Add location');
 
         $('#modal-form form')[0].reset();
         $('#modal-form form').attr('action', url);
         $('#modal-form [name=_method]').val('post');
         $('#modal-form [name=shop_name]').focus();
+        $('#modal-form [name=is_main_warehouse]').prop('checked', false);
     }
 
     function editForm(url) {
         $('#modal-form').modal('show');
-        $('#modal-form .modal-title').text('Edit Shop');
+        $('#modal-form .modal-title').text('Edit location');
 
         $('#modal-form form')[0].reset();
         $('#modal-form form').attr('action', url);
@@ -106,7 +107,10 @@
             .done((response) => {
                 $('#modal-form [name=shop_code]').val(response.shop_code);
                 $('#modal-form [name=shop_name]').val(response.shop_name);
-                //$('#modal-form [name=alamat]').val(response.alamat);
+                $('#modal-form [name=address]').val(response.address || '');
+                $('#modal-form [name=phone]').val(response.phone || '');
+                $('#modal-form [name=email]').val(response.email || '');
+                $('#modal-form [name=is_main_warehouse]').prop('checked', response.is_main_warehouse == 1 || response.is_main_warehouse === true);
             })
             .fail((errors) => {
                 alert('Unable to display data');

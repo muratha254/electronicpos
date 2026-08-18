@@ -4,39 +4,130 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Small Note</title>
+    <title>Receipt</title>
 
     <?php
     $style = '
     <style>
         * {
-            font-family: "consolas", sans-serif;
+            font-family: "consolas", monospace, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 4px 2px;
+            color: #000;
         }
         p {
             display: block;
-            margin: 3px;
-            font-size: 10pt;
+            margin: 2px 0;
+            font-size: 9pt;
+            line-height: 1.25;
         }
-        table td {
+        .receipt-title-box {
+            display: inline-block;
+            border: 1px solid #000;
+            padding: 2px 14px;
+            font-weight: bold;
+            font-size: 10pt;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .company-name {
+            font-size: 11pt;
+            font-weight: bold;
+            margin: 4px 0 2px;
+            letter-spacing: 0.4px;
+        }
+        .receipt-tagline {
+            font-size: 8pt;
+            margin: 0 0 4px;
+        }
+        .receipt-location {
+            font-size: 8.5pt;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .receipt-contact {
+            font-size: 8.5pt;
+        }
+        .receipt-meta {
+            margin: 8px 0 4px;
             font-size: 9pt;
         }
-        .text-center {
+        table.items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+        table.items thead {
+            border-top: 1px solid #000;
+            border-bottom: 1px solid #000;
+        }
+        table.items th,
+        table.items td {
+            font-size: 8pt;
+            padding: 2px 1px;
+            vertical-align: top;
+        }
+        table.items th {
+            font-weight: bold;
+        }
+        table.items .col-qty {
+            width: 8mm;
             text-align: center;
         }
-        .text-right {
-            text-align: right;
+        table.items .col-particulars {
+            text-align: left;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
         }
+        table.items .col-rate,
+        table.items .col-kshs,
+        table.items .col-cts {
+            text-align: right;
+            white-space: nowrap;
+        }
+        table.items .col-cts {
+            width: 7mm;
+        }
+        table.items tbody tr td {
+            border-bottom: 1px dashed #ccc;
+        }
+        .receipt-divider {
+            text-align: center;
+            margin: 4px 0;
+            font-size: 8pt;
+        }
+        .receipt-total {
+            width: 100%;
+            font-size: 9pt;
+            margin-top: 4px;
+        }
+        .receipt-total td {
+            padding: 2px 0;
+        }
+        .receipt-footer {
+            margin-top: 8px;
+            font-size: 8pt;
+        }
+        .receipt-footer .policy {
+            text-align: center;
+            font-style: italic;
+            margin-top: 6px;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
 
         @media print {
             @page {
                 margin: 0;
-                size: 75mm 
+                size: 75mm
     ';
     ?>
-    <?php 
-    $style .= 
+    <?php
+    $style .=
         ! empty($_COOKIE['innerHeight'])
-            ? $_COOKIE['innerHeight'] .'mm; }'
+            ? $_COOKIE['innerHeight'] . 'mm; }'
             : '}';
     ?>
     <?php
@@ -55,72 +146,98 @@
     {!! $style !!}
 </head>
 <body onload="window.print()">
-    <button class="btn-print" style="position: absolute; right: 1rem; top: rem;" onclick="window.print()">Print</button>
+    <button class="btn-print" style="position: absolute; right: 1rem; top: 1rem;" onclick="window.print()">Print</button>
+
+    @php
+        extract(\App\Support\ReceiptViewData::for($setting, $penjualan));
+    @endphp
+
     <div class="text-center">
-        <h3 style="margin-bottom: 5px;">{{ strtoupper($setting->nama_perusahaan) }}</h3>
-        <p>{{ strtoupper($setting->alamat) }}</p>
-    </div>
-    <br>
-    <div>
-        <p style="float: left;">{{ date('d-m-Y') }}</p>
-        <p style="float: right">{{ strtoupper(auth()->user()->name) }}</p>
-    </div>
-    <div class="clear-both" style="clear: both;"></div>
-    <p>No: {{ tambah_nol_didepan($penjualan->id_penjualan, 10) }}</p>
-    <p class="text-center">===================================</p>
-    
-    <br>
-    <table width="100%" style="border: 0;">
-        @foreach ($detail as $item)
-            <tr>
-                <td colspan="3">{{ $item->produk->nama_produk }}</td>
-            </tr>
-            <tr>
-                <td>{{ $item->jumlah }} x {{ format_uang($item->harga_jual) }}</td>
-                <td></td>
-                <td class="text-right">{{ format_uang($item->jumlah * $item->harga_jual) }}</td>
-            </tr>
+        <div class="receipt-title-box">{{ $receiptTitle }}</div>
+
+        <p class="company-name">{{ strtoupper((string) ($setting->nama_perusahaan ?? '')) }}</p>
+
+        @if($receiptTagline !== '')
+            <p class="receipt-tagline">{{ $receiptTagline }}</p>
+        @endif
+
+        @foreach($receiptLocations as $locationLine)
+            <p class="receipt-location">{{ strtoupper($locationLine) }}</p>
         @endforeach
-    </table>
-    <p class="text-center">-----------------------------------</p>
 
-    <table width="100%" style="border: 0;">
+        @if($receiptTel !== '')
+            <p class="receipt-contact">Tel: {{ $receiptTel }}</p>
+        @endif
+
+        @if($receiptWhatsapp !== '')
+            <p class="receipt-contact">WhatsApp: {{ $receiptWhatsapp }}</p>
+        @endif
+    </div>
+
+    <div class="receipt-meta">
+        <p>Date: {{ $saleDate->format('d-m-Y') }}</p>
+        <p>No: {{ $penjualan->receiptno }}</p>
+    </div>
+
+    <p class="receipt-divider">===================================</p>
+
+    <table class="items">
+        <thead>
+            <tr>
+                <th class="col-qty">Qty</th>
+                <th class="col-particulars">Particulars</th>
+                <th class="col-rate">{{ '@' }}</th>
+                <th class="col-kshs">Kshs.</th>
+                <th class="col-cts">Cts.</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($detail as $item)
+                @php
+                    $nm = optional($item->produk)->nama_produk ?? '';
+                    $nm = \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', trim(strip_tags((string) $nm))), 42, '');
+                    $lineTotal = (float) \App\Models\PenjualanDetail::computeLineSubtotal(
+                        (float) $item->harga_jual,
+                        (int) $item->jumlah,
+                        (float) $item->diskon
+                    );
+                    $lineKshs = (int) floor($lineTotal);
+                    $lineCts = (int) round(($lineTotal - $lineKshs) * 100);
+                @endphp
+                <tr>
+                    <td class="col-qty">{{ $item->jumlah }}</td>
+                    <td class="col-particulars">{{ $nm }}</td>
+                    <td class="col-rate">{{ format_uang($item->harga_jual) }}</td>
+                    <td class="col-kshs">{{ format_uang($lineKshs) }}</td>
+                    <td class="col-cts">{{ $lineCts > 0 ? str_pad((string) $lineCts, 2, '0', STR_PAD_LEFT) : '' }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+
+    <p class="receipt-divider">-----------------------------------</p>
+
+    <table class="receipt-total">
         <tr>
-            <td>Total Price:</td>
-            <td class="text-right">{{ format_uang($penjualan->total_harga) }}</td>
-        </tr>
-        <tr>
-            <td>Total Item:</td>
-            <td class="text-right">{{ format_uang($penjualan->total_item) }}</td>
-        </tr>
-        <tr>
-            <td>Discount:</td>
-            <td class="text-right">{{ format_uang($penjualan->diskon) }}</td>
-        </tr>
-        <tr>
-            <td>Total Pay:</td>
-            <td class="text-right">{{ format_uang($penjualan->bayar) }}</td>
-        </tr>
-        <tr>
-            <td>Received:</td>
-            <td class="text-right">{{ format_uang($penjualan->diterima) }}</td>
-        </tr>
-        <tr>
-            <td>Return:</td>
-            <td class="text-right">{{ format_uang($penjualan->diterima - $penjualan->bayar) }}</td>
+            <td><strong>TOTAL</strong></td>
+            <td class="text-right"><strong>{{ format_uang($receiptPayable) }}</strong></td>
         </tr>
     </table>
 
-    <p class="text-center">===================================</p>
-    <p class="text-center">-- THANK YOU --</p>
+    <div class="receipt-footer">
+        <p class="policy">{{ $receiptPolicy }}</p>
+        @if($servedByName !== '')
+            <p class="policy" style="font-style: normal; margin-top: 4px;">Served by: {{ strtoupper($servedByName) }}</p>
+        @endif
+    </div>
 
     <script>
         let body = document.body;
         let html = document.documentElement;
         let height = Math.max(
-                body.scrollHeight, body.offsetHeight,
-                html.clientHeight, html.scrollHeight, html.offsetHeight
-            );
+            body.scrollHeight, body.offsetHeight,
+            html.clientHeight, html.scrollHeight, html.offsetHeight
+        );
 
         document.cookie = "innerHeight=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
         document.cookie = "innerHeight="+ ((height + 50) * 0.264583);

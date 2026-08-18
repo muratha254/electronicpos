@@ -4,12 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>PDF Notes</title>
+    <title>Receipt</title>
 
     <style>
-        table td {
-            /* font-family: Arial, Helvetica, sans-serif; */
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 12px;
+            color: #111;
+        }
+        .receipt-title-box {
+            display: inline-block;
+            border: 1px solid #1e3a8a;
+            color: #1e3a8a;
+            padding: 4px 18px;
+            font-weight: bold;
             font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .company-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3a8a;
+            margin: 6px 0;
+        }
+        .receipt-tagline,
+        .receipt-location,
+        .receipt-contact {
+            margin: 2px 0;
+        }
+        .receipt-location {
+            font-weight: bold;
+            text-transform: uppercase;
         }
         table.data td,
         table.data th {
@@ -18,93 +43,88 @@
         }
         table.data {
             border-collapse: collapse;
+            width: 100%;
         }
-        .text-center {
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .policy {
+            font-style: italic;
             text-align: center;
-        }
-        .text-right {
-            text-align: right;
+            margin-top: 12px;
         }
     </style>
 </head>
 <body>
-    <table width="100%">
+    @php
+        extract(\App\Support\ReceiptViewData::for($setting, $penjualan));
+    @endphp
+
+    <div class="text-center">
+        <div class="receipt-title-box">{{ $receiptTitle }}</div>
+        <br>
+        <div class="company-name">{{ strtoupper((string) ($setting->nama_perusahaan ?? '')) }}</div>
+        @if($receiptTagline !== '')
+            <div class="receipt-tagline">{{ $receiptTagline }}</div>
+        @endif
+        @foreach($receiptLocations as $locationLine)
+            <div class="receipt-location">{{ strtoupper($locationLine) }}</div>
+        @endforeach
+        @if($receiptTel !== '')
+            <div class="receipt-contact">Tel: {{ $receiptTel }}</div>
+        @endif
+        @if($receiptWhatsapp !== '')
+            <div class="receipt-contact">WhatsApp: {{ $receiptWhatsapp }}</div>
+        @endif
+    </div>
+
+    <table width="100%" style="margin-top: 16px;">
         <tr>
-            <td rowspan="4" width="60%">
-                <img src="{{ public_path($setting->path_logo) }}" alt="{{ $setting->path_logo }}" width="120">
-                <br>
-                {{ $setting->alamat }}
-                <br>
-                <br>
-            </td>
-            <td>Date</td>
-            <td>: {{ tanggal_indonesia(date('Y-m-d')) }}</td>
-        </tr>
-        <tr>
-            <td>Member Code</td>
-            <td>: {{ $penjualan->member->kode_member ?? '' }}</td>
+            <td width="50%">Date: {{ $saleDate->format('d-m-Y') }}</td>
+            <td width="50%">No: {{ $penjualan->receiptno }}</td>
         </tr>
     </table>
 
-    <table class="data" width="100%">
+    <table class="data" style="margin-top: 12px;">
         <thead>
             <tr>
-                <th>#</th>
-                <th>Code</th>
-                <th>Name</th>
-                <th>Unit Price</th>
-                <th>Quantity</th>
-                <th>Discount</th>
-                <th>Subtotal</th>
+                <th width="8%">Qty</th>
+                <th>Particulars</th>
+                <th width="12%" class="text-right">{{ '@' }}</th>
+                <th width="14%" class="text-right">Kshs.</th>
+                <th width="8%" class="text-right">Cts.</th>
             </tr>
         </thead>
         <tbody>
-            @foreach ($detail as $key => $item)
+            @foreach ($detail as $item)
+                @php
+                    $lineTotal = (float) \App\Models\PenjualanDetail::computeLineSubtotal(
+                        (float) $item->harga_jual,
+                        (int) $item->jumlah,
+                        (float) $item->diskon
+                    );
+                    $lineKshs = (int) floor($lineTotal);
+                    $lineCts = (int) round(($lineTotal - $lineKshs) * 100);
+                @endphp
                 <tr>
-                    <td class="text-center">{{ $key+1 }}</td>
-                    <td>{{ $item->produk->nama_produk }}</td>
-                    <td>{{ $item->produk->kode_produk }}</td>
+                    <td class="text-center">{{ $item->jumlah }}</td>
+                    <td>{{ optional($item->produk)->nama_produk }}</td>
                     <td class="text-right">{{ format_uang($item->harga_jual) }}</td>
-                    <td class="text-right">{{ format_uang($item->jumlah) }}</td>
-                    <td class="text-right">{{ $item->diskon }}</td>
-                    <td class="text-right">{{ format_uang($item->subtotal) }}</td>
+                    <td class="text-right">{{ format_uang($lineKshs) }}</td>
+                    <td class="text-right">{{ $lineCts > 0 ? str_pad((string) $lineCts, 2, '0', STR_PAD_LEFT) : '' }}</td>
                 </tr>
             @endforeach
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="6" class="text-right"><b>Total Price</b></td>
-                <td class="text-right"><b>{{ format_uang($penjualan->total_harga) }}</b></td>
-            </tr>
-            <tr>
-                <td colspan="6" class="text-right"><b>Discount</b></td>
-                <td class="text-right"><b>{{ format_uang($penjualan->diskon) }}</b></td>
-            </tr>
-            <tr>
-                <td colspan="6" class="text-right"><b>Total Pay</b></td>
-                <td class="text-right"><b>{{ format_uang($penjualan->bayar) }}</b></td>
-            </tr>
-            <tr>
-                <td colspan="6" class="text-right"><b>Received</b></td>
-                <td class="text-right"><b>{{ format_uang($penjualan->diterima) }}</b></td>
-            </tr>
-            <tr>
-                <td colspan="6" class="text-right"><b>Return</b></td>
-                <td class="text-right"><b>{{ format_uang($penjualan->diterima - $penjualan->bayar) }}</b></td>
+                <td colspan="4" class="text-right"><strong>TOTAL</strong></td>
+                <td class="text-right"><strong>{{ format_uang($receiptPayable) }}</strong></td>
             </tr>
         </tfoot>
     </table>
 
-    <table width="100%">
-        <tr>
-            <td><b>Thank you for shopping. We hope to see you again!</b></td>
-            <td class="text-center">
-                Cashier
-                <br>
-                <br>
-                {{ auth()->user()->name }}
-            </td>
-        </tr>
-    </table>
+    <p class="policy">{{ $receiptPolicy }}</p>
+    @if($servedByName !== '')
+        <p style="text-align: center; margin-top: 6px;">Served by: {{ strtoupper($servedByName) }}</p>
+    @endif
 </body>
 </html>

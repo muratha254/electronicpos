@@ -12,7 +12,7 @@
                         <th width="5%">#</th>
                         <th>Code</th>
                         <th>Name</th>
-                        <th>Purchase Price</th>
+                        <th>Stock</th>
                         <th>Selling Price</th>
                         <th><i class="fa fa-cog"></i></th>
                     </thead>
@@ -22,14 +22,27 @@
                                 <td width="5%">{{ $key+1 }}</td>
                                 <td><span class="label label-success">{{ $item->kode_produk }}</span></td>
                                 <td>{{ $item->nama_produk }}</td>
-                                <td>{{ $item->harga_beli }}</td>
-                                 <td>{{ $item->harga_jual }}</td>
                                 <td>
-                                    <a href="#" class="btn btn-primary btn-xs btn-flat"
-                                        onclick="pilihProduk('{{ $item->id_produk }}', '{{ $item->kode_produk }}')">
-                                        <i class="fa fa-check-circle"></i>
-                                        Select
-                                    </a>
+                                    @if($item->stok > 0)
+                                        <span class="label label-info">{{ $item->stok }} available</span>
+                                    @else
+                                        <span class="label label-danger">Out of Stock</span>
+                                    @endif
+                                </td>
+                                <td>Ksh {{ number_format($item->harga_jual, 2) }}</td>
+                                <td>
+                                    @if($item->stok > 0)
+                                        <a href="#" class="btn btn-primary btn-xs btn-flat"
+                                            onclick="pilihProduk('{{ $item->id_produk }}', '{{ $item->kode_produk }}')">
+                                            <i class="fa fa-check-circle"></i>
+                                            Select
+                                        </a>
+                                    @else
+                                        <button class="btn btn-default btn-xs btn-flat" disabled>
+                                            <i class="fa fa-ban"></i>
+                                            Out of Stock
+                                        </button>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

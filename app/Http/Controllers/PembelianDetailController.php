@@ -28,7 +28,12 @@ class PembelianDetailController extends Controller
     {
 
         $id_pembelian = session('id_pembelian');
-        $produk = Produk::orderBy('nama_produk')->get();
+        $shopId = session('current_shop_id');
+        $query = Produk::orderBy('nama_produk');
+        if ($shopId) {
+            $query->where('shop_id', $shopId);
+        }
+        $produk = $query->get();
         $supplier = Supplier::find(session('id_supplier'));
         $diskon = Pembelian::find($id_pembelian)->diskon ?? 0;
 
@@ -96,6 +101,14 @@ class PembelianDetailController extends Controller
         $detail->harga_beli = $produk->harga_beli;
         $detail->jumlah = 1;
         $detail->subtotal = $produk->harga_beli;
+        $detail->amount_paid = 0;
+        $detail->balance = $produk->harga_beli;
+        // Set shop_id from current shop context
+        $shopId = session('current_shop_id');
+        if ($shopId) {
+            $detail->shop_id = $shopId;
+        }
+        $detail->status = 'Unpaid';
         //$detail->purchasedate2 = $request->purchasedate2;
 
         $detail->save();

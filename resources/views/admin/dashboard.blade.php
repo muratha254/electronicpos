@@ -10,182 +10,157 @@
 @endsection
 
 @section('content')
-<!-- Small boxes (Stat box) -->
-<div class="row">
-    <div class="col-lg-3 col-xs-6">
-        <!-- small box -->
-        <div class="small-box bg-primary">
-            <div class="inner">
-                <h3>{{ $kategori }}</h3>
-
-                <p>Total Categories</p>
-            </div>
-            <div class="icon">
-                <i class="fa fa-cube"></i>
-            </div>
-            <a href="{{ route('kategori.index') }}" class="small-box-footer">View <i class="fa fa-arrow-circle-right"></i></a>
-        </div>
-    </div>
-    <!-- ./col --><!-- visit "codeastro" for more projects! -->
-    <div class="col-lg-3 col-xs-6">
-        <!-- small box -->
-        <div class="small-box bg-purple">
-            <div class="inner">
-                <h3>{{ $produk }}</h3>
-
-                <p>Total Product</p>
-            </div>
-            <div class="icon">
-                <i class="fa fa-cubes"></i>
-            </div>
-            <a href="{{ route('produk.index') }}" class="small-box-footer">View <i class="fa fa-arrow-circle-right"></i></a>
-        </div>
-    </div>
-    <!-- ./col -->
-    <div class="col-lg-3 col-xs-6">
-        <!-- small box -->
-        <div class="small-box bg-yellow">
-            <div class="inner">
-                <h3>{{ $member }}</h3>
-
-                <p>Total Member</p>
-            </div>
-            <div class="icon">
-                <i class="fa fa-id-card"></i>
-            </div>
-            <a href="{{ route('member.index') }}" class="small-box-footer">View <i class="fa fa-arrow-circle-right"></i></a>
-        </div>
-    </div>
-    <!-- ./col -->
-    <div class="col-lg-3 col-xs-6">
-        <!-- small box -->
-        <div class="small-box bg-olive">
-            <div class="inner">
-                <h3>{{ $supplier }}</h3>
-
-                <p>Total Supplier</p>
-            </div>
-            <div class="icon">
-                <i class="fa fa-truck"></i>
-            </div>
-            <a href="{{ route('supplier.index') }}" class="small-box-footer">View <i class="fa fa-arrow-circle-right"></i></a>
-        </div>
-    </div>
-    <!-- ./col -->
-</div>
-<!-- /.row -->
+<style>
+    .dashboard-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #fff;
+        padding: 14px;
+        margin-bottom: 16px;
+        min-height: 92px;
+    }
+    .dashboard-label {
+        color: #6b7280;
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+    .dashboard-value {
+        color: #111827;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+    .pay-pill {
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 2px 8px;
+        color: #fff;
+    }
+    .pill-cash { background: #16a34a; }
+    .pill-mpesa { background: #2563eb; }
+    .pill-card { background: #9333ea; }
+    .pill-split { background: #d97706; }
+</style>
 
 <div class="row">
-<div class="col-lg-4 col-xs-6">
-        <!-- small box -->
-        <div class="small-box bg-green">
-            <div class="inner">
-                <h3>{{ $penjualan }}</h3>
-
-                <p>Sales</p>
-            </div>
-            <div class="icon">
-                <i class="fa fa-dollar"></i>
-            </div>
-            <a href="{{ route('penjualan.index') }}" class="small-box-footer">View <i class="fa fa-arrow-circle-right"></i></a>
-        </div>
+    <div class="col-lg-12">
+        <h2 style="margin-top:0; font-weight:700;">Dashboard</h2>
+        <p class="text-muted" style="margin-top:-4px;">Overview of your in-store sales and inventory</p>
     </div>
-    <!-- ./col -->
-
-    <div class="col-lg-4 col-xs-6">
-        <!-- small box -->
-        <div class="small-box bg-red">
-            <div class="inner">
-                <h3>{{ $pengeluaran }}</h3>
-
-                <p>Total Expenses</p>
-            </div>
-            <div class="icon">
-                <i class="fa fa-dollar"></i>
-            </div>
-            <a href="{{ route('pengeluaran.index') }}" class="small-box-footer">View <i class="fa fa-arrow-circle-right"></i></a>
-        </div>
-    </div>
-    <!-- ./col -->
-    <!-- visit "codeastro" for more projects! -->
-    <div class="col-lg-4 col-xs-6">
-        <!-- small box -->
-        <div class="small-box bg-green">
-            <div class="inner">
-                <h3>{{ $pembelian }}</h3>
-
-                <p>Total Purchase</p>
-            </div>
-            <div class="icon">
-                <i class="fa fa-dollar"></i>
-            </div>
-            <a href="{{ route('pembelian.index') }}" class="small-box-footer">View <i class="fa fa-arrow-circle-right"></i></a>
-        </div>
-    </div>
-    <!-- ./col -->
-
-    <!-- visit "codeastro" for more projects! -->
 </div>
-<!-- Main row -->
+
+<div class="row">
+    <div class="col-lg-12" style="margin-bottom:8px;">
+        <h3 style="margin:0; font-size:18px; font-weight:700;">Today's activity</h3>
+        <p class="text-muted" style="margin:4px 0 0;">{{ \Carbon\Carbon::today()->format('l, j M Y') }}</p>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 col-sm-6">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Today's sales</div>
+            <div class="dashboard-value">KSh {{ number_format($todaySales ?? 0, 0) }}</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-sm-6">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Today's profit (est.)</div>
+            <div class="dashboard-value">KSh {{ number_format($todayProfit ?? 0, 0) }}</div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 col-sm-6">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Today's purchases</div>
+            <div class="dashboard-value">KSh {{ number_format($todayPurchases ?? 0, 0) }}</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-sm-6">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Today's expenses</div>
+            <div class="dashboard-value">KSh {{ number_format($todayExpenses ?? 0, 0) }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12" style="margin:16px 0 8px;">
+        <h3 style="margin:0; font-size:18px; font-weight:700;">All-time totals</h3>
+        <p class="text-muted" style="margin:4px 0 0;">Lifetime figures for the current shop</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3 col-sm-6">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Total Revenue</div>
+            <div class="dashboard-value">KSh {{ number_format($dashboardTotalRevenue, 0) }}</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Total Orders</div>
+            <div class="dashboard-value">{{ number_format($dashboardTotalOrders) }}</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Products</div>
+            <div class="dashboard-value">{{ number_format($dashboardProductsCount) }}</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Low Stock</div>
+            <div class="dashboard-value">{{ number_format($dashboardLowStockCount) }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 col-sm-6">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Stock on hand (packs)</div>
+            <div class="dashboard-value">{{ number_format($shopStockUnitsTotal ?? 0, 0) }}</div>
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-lg-12">
         <div class="box">
             <div class="box-header with-border">
-                <h3 class="box-title">Income Chart {{ tanggal_indonesia($tanggal_awal, false) }} - {{ tanggal_indonesia($tanggal_akhir, false) }}</h3>
+                <h3 class="box-title">Recent Sales</h3>
             </div>
-            <!-- /.box-header -->
             <div class="box-body">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="chart">
-                            <!-- Sales Chart Canvas -->
-                            <canvas id="salesChart" style="height: 280px;"></canvas>
+                @forelse($recentSales as $sale)
+                    @php
+                        $pillClass = 'pill-cash';
+                        if (($sale->payment_label ?? '') === 'M-Pesa') {
+                            $pillClass = 'pill-mpesa';
+                        } elseif (($sale->payment_label ?? '') === 'Card') {
+                            $pillClass = 'pill-card';
+                        } elseif (($sale->payment_label ?? '') === 'Split') {
+                            $pillClass = 'pill-split';
+                        }
+                    @endphp
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid #f0f0f0; padding:10px 0;">
+                        <div>
+                            <div style="font-weight:600;">{{ $sale->product_name }}</div>
+                            <small class="text-muted">Qty: {{ number_format($sale->total_qty, 0) }} - {{ \Carbon\Carbon::parse($sale->saledate ?? $sale->created_at)->format('Y-m-d') }}</small>
                         </div>
-                        <!-- /.chart-responsive -->
+                        <div style="text-align:right;">
+                            <span class="pay-pill {{ $pillClass }}">{{ $sale->payment_label ?? 'Cash' }}</span>
+                            <div style="font-weight:700; margin-top:4px;">KSh {{ number_format($sale->bayar, 0) }}</div>
+                        </div>
                     </div>
-                </div>
-                <!-- /.row -->
+                @empty
+                    <p class="text-muted" style="margin-bottom:0;">No recent sales found.</p>
+                @endforelse
             </div>
         </div>
-        <!-- /.box -->
     </div>
-    <!-- /.col -->
 </div>
-<!-- /.row (main row) -->
 @endsection
-
-@push('scripts')
-<!-- ChartJS -->
-<script src="{{ asset('AdminLTE-2/bower_components/chart.js/Chart.js') }}"></script>
-<script>
-$(function() {
-    // Get context with jQuery - using jQuery's .get() method.
-    var salesChartCanvas = $('#salesChart').get(0).getContext('2d');
-    // This will get the first returned node in the jQuery collection.
-    var salesChart = new Chart(salesChartCanvas);
-
-    var salesChartData = {
-        labels: {{ json_encode($data_tanggal) }},
-        datasets: [
-            {
-                label: 'Pendapatan',
-                fillColor           : 'rgba(60,141,188,0.9)',
-                strokeColor         : 'rgba(60,141,188,0.8)',
-                pointColor          : '#3b8bba',
-                pointStrokeColor    : 'rgba(60,141,188,1)',
-                pointHighlightFill  : '#fff',
-                pointHighlightStroke: 'rgba(60,141,188,1)',
-                data: {{ json_encode($data_pendapatan) }}
-            }
-        ]
-    };
-
-    var salesChartOptions = {
-        pointDot : false,
-        responsive : true
-    };
-
-    salesChart.Line(salesChartData, salesChartOptions);
-});
-</script>
-@endpush

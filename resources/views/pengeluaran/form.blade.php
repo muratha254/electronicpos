@@ -12,6 +12,13 @@
                 </div>
                 <div class="modal-body">
                     <div class="form-group row">
+                        <label for="expense_date" class="col-lg-2 col-lg-offset-1 control-label">Date</label>
+                        <div class="col-lg-6">
+                            <input type="date" name="expense_date" id="expense_date" class="form-control" value="{{ date('Y-m-d') }}">
+                            <span class="help-block with-errors"></span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
                         <label for="deskripsi" class="col-lg-2 col-lg-offset-1 control-label">Description</label>
                         <div class="col-lg-6">
                             <input type="text" name="deskripsi" id="deskripsi" class="form-control" required autofocus>

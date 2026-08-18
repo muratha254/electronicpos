@@ -60,9 +60,15 @@
                         $('#modal-form').modal('hide');
                         table.ajax.reload();
                     })
-                    .fail((errors) => {
-                        alert('Unable to save data');
-                        return;
+                    .fail((xhr) => {
+                        let msg = 'Unable to save data.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            msg = xhr.responseJSON.message;
+                        } else if (xhr.responseJSON && xhr.responseJSON.errors) {
+                            const first = Object.values(xhr.responseJSON.errors)[0];
+                            msg = Array.isArray(first) ? first[0] : first;
+                        }
+                        alert(msg);
                     });
             }
         });

@@ -95,9 +95,9 @@
            },
                 {data: 'supplier'},
                 {data: 'total_item'},
-                {data: 'total_harga'},
+                 {data: 'bayar'},
                 {data: 'diskon'},
-                {data: 'bayar'},
+                {data: 'total_harga'},
                 {data: 'aksi', searchable: false, sortable: false},
             ],
             footerCallback: function (row, data, start, end, display) {

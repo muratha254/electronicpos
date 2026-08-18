@@ -26,7 +26,21 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'username',
         'password',
+        'role',
+        'vendor_id',
+        'is_super_admin',
+        'can_create',
+        'can_read',
+        'can_update',
+        'can_delete',
+        'inv_create', 'inv_read', 'inv_update', 'inv_delete',
+        'rep_create', 'rep_read', 'rep_update', 'rep_delete',
+        'sal_create', 'sal_read', 'sal_update', 'sal_delete',
+        'exp_create', 'exp_read', 'exp_update', 'exp_delete',
+        'con_create', 'con_read', 'con_update', 'con_delete',
+        'pay_create', 'pay_read', 'pay_update', 'pay_delete',
     ];
 
     /**
@@ -48,6 +62,17 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'is_super_admin' => 'boolean',
+        'can_create' => 'boolean',
+        'can_read' => 'boolean',
+        'can_update' => 'boolean',
+        'can_delete' => 'boolean',
+        'inv_create' => 'boolean', 'inv_read' => 'boolean', 'inv_update' => 'boolean', 'inv_delete' => 'boolean',
+        'rep_create' => 'boolean', 'rep_read' => 'boolean', 'rep_update' => 'boolean', 'rep_delete' => 'boolean',
+        'sal_create' => 'boolean', 'sal_read' => 'boolean', 'sal_update' => 'boolean', 'sal_delete' => 'boolean',
+        'exp_create' => 'boolean', 'exp_read' => 'boolean', 'exp_update' => 'boolean', 'exp_delete' => 'boolean',
+        'con_create' => 'boolean', 'con_read' => 'boolean', 'con_update' => 'boolean', 'con_delete' => 'boolean',
+        'pay_create' => 'boolean', 'pay_read' => 'boolean', 'pay_update' => 'boolean', 'pay_delete' => 'boolean',
     ];
 
     /**
@@ -59,8 +84,165 @@ class User extends Authenticatable
         'profile_photo_url',
     ];
 
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_MANAGER = 'manager';
+    public const ROLE_CASHIER = 'cashier';
+
+    public function hasRole(string $role): bool
+    {
+        return strtolower((string) ($this->role ?? '')) === strtolower($role);
+    }
+
+    public function hasAnyRole(array $roles): bool
+    {
+        $current = strtolower((string) ($this->role ?? ''));
+        foreach ($roles as $role) {
+            if ($current === strtolower((string) $role)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Same rule as POS routes using middleware `level:1,2`: admin/super-admin, cashier/manager role, or legacy level 1–2.
+     */
+    public function canUsePosCounter(): bool
+    {
+        if ($this->hasRole(self::ROLE_ADMIN) || $this->isSuperAdmin()) {
+            return true;
+        }
+        if ($this->hasAnyRole([self::ROLE_CASHIER, self::ROLE_MANAGER])) {
+            return true;
+        }
+        $lvl = (int) ($this->level ?? 0);
+
+        return in_array($lvl, [1, 2], true);
+    }
+
+    public function canCreate(): bool { return (bool) ($this->can_create ?? false); }
+    public function canRead(): bool { return (bool) ($this->can_read ?? true); }
+    public function canUpdate(): bool { return (bool) ($this->can_update ?? false); }
+    public function canDelete(): bool { return (bool) ($this->can_delete ?? false); }
+
+    public function hasPermission(string $permission): bool
+    {
+        $map = [
+            'create' => 'can_create',
+            'read' => 'can_read',
+            'update' => 'can_update',
+            'delete' => 'can_delete',
+        ];
+        return isset($map[$permission]) ? (bool) ($this->{$map[$permission]} ?? false) : false;
+    }
+
+    public function hasModulePermission(string $module, string $action): bool
+    {
+        $module = strtolower($module);
+        $action = strtolower($action);
+
+        $moduleMap = [
+            'inventory' => [
+                'create' => 'inv_create',
+                'read' => 'inv_read',
+                'update' => 'inv_update',
+                'delete' => 'inv_delete',
+            ],
+            'reports' => [
+                'create' => 'rep_create',
+                'read' => 'rep_read',
+                'update' => 'rep_update',
+                'delete' => 'rep_delete',
+            ],
+            'sales' => [
+                'create' => 'sal_create',
+                'read' => 'sal_read',
+                'update' => 'sal_update',
+                'delete' => 'sal_delete',
+            ],
+            'expense' => [
+                'create' => 'exp_create',
+                'read' => 'exp_read',
+                'update' => 'exp_update',
+                'delete' => 'exp_delete',
+            ],
+            'consignment' => [
+                'create' => 'con_create',
+                'read' => 'con_read',
+                'update' => 'con_update',
+                'delete' => 'con_delete',
+            ],
+            'payroll' => [
+                'create' => 'pay_create',
+                'read' => 'pay_read',
+                'update' => 'pay_update',
+                'delete' => 'pay_delete',
+            ],
+        ];
+
+        if (isset($moduleMap[$module][$action])) {
+            $field = $moduleMap[$module][$action];
+            $allowed = (bool) ($this->{$field} ?? false);
+            if ($allowed) {
+                return true;
+            }
+            if ($module === 'sales' && $action === 'read' && $this->canUsePosCounter()) {
+                return true;
+            }
+
+            return false;
+        }
+
+        return $this->hasPermission($action);
+    }
+
+    /**
+     * Get the vendor that owns the user
+     */
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
+    }
+
+    /**
+     * Check if user is a super admin
+     */
+    public function isSuperAdmin(): bool
+    {
+        return (bool) ($this->is_super_admin ?? false);
+    }
+
+    /**
+     * Check if user belongs to a vendor
+     */
+    public function belongsToVendor(): bool
+    {
+        return !$this->isSuperAdmin() && $this->vendor_id !== null;
+    }
+
+    /**
+     * Get the current vendor ID (for vendor-scoped queries)
+     */
+    public function getVendorId()
+    {
+        if ($this->isSuperAdmin()) {
+            // Super admin can access all vendors (handled in controllers)
+            return null;
+        }
+        return $this->vendor_id;
+    }
+
+    // Keep compatibility with existing code filtering non-admins
     public function scopeIsNotAdmin($query)
     {
         return $query->where('level', '!=', 1);
+    }
+
+    /**
+     * Get the shop that the user belongs to
+     */
+    public function shop()
+    {
+        return $this->belongsTo(Shop::class, 'shop_id', 'id');
     }
 }

@@ -17,7 +17,8 @@ class CekLevel
      */
     public function handle(Request $request, Closure $next, ...$level)
     {
-        if (auth()->user() && in_array(auth()->user()->level, $level)) {
+        $user = auth()->user();
+        if ($user && ($user->hasRole('admin') || in_array($user->level, $level))) {
             return $next($request);
         }
 

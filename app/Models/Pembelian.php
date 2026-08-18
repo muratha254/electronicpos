@@ -19,4 +19,21 @@ class Pembelian extends Model
     {
         return $this->belongsTo(Supplier::class, 'id_supplier', 'id_supplier');
     }
+
+    public function shop()
+    {
+        return $this->belongsTo(Shop::class, 'shop_id', 'id');
+    }
+
+    /**
+     * Scope to filter by current shop
+     */
+    public function scopeForCurrentShop($query)
+    {
+        $shopId = session('current_shop_id');
+        if ($shopId) {
+            return $query->where('shop_id', $shopId);
+        }
+        return $query;
+    }
 }

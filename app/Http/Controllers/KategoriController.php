@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Kategori;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
 
 class KategoriController extends Controller
 {
@@ -19,18 +20,29 @@ class KategoriController extends Controller
 
     public function data()
     {
-        $kategori = Kategori::orderBy('id_kategori', 'desc')->get();
+        $shopId = session('current_shop_id');
+        $query = Kategori::orderBy('id_kategori', 'desc');
+        
+        if ($shopId) {
+            $query->where('shop_id', $shopId);
+        }
+        
+        $kategori = $query->get();
 
         return datatables()
             ->of($kategori)
             ->addIndexColumn()
             ->addColumn('aksi', function ($kategori) {
-                return '
-                <div class="btn-group">
-                    <button onclick="editForm(`'. route('kategori.update', $kategori->id_kategori) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-pencil"></i></button>
-                    <button onclick="deleteData(`'. route('kategori.destroy', $kategori->id_kategori) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>
-                </div>
-                ';
+                $u = auth()->user();
+                $buttons = '<div class="btn-group">';
+                if ($u && ($u->inv_update ?? false)) {
+                    $buttons .= '<button onclick="editForm(`'. route('kategori.update', $kategori->id_kategori) .'`)" class="btn btn-xs btn-primary btn-flat"><i class="fa fa-pencil"></i></button>';
+                }
+                if ($u && ($u->inv_delete ?? false)) {
+                    $buttons .= '<button onclick="deleteData(`'. route('kategori.destroy', $kategori->id_kategori) .'`)" class="btn btn-xs btn-danger btn-flat"><i class="fa fa-trash"></i></button>';
+                }
+                $buttons .= '</div>';
+                return $buttons;
             })
             ->rawColumns(['aksi'])
             ->make(true);
@@ -54,9 +66,36 @@ class KategoriController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'nama_kategori' => 'required|string|max:255',
+        ]);
+
+        $nama = trim($request->nama_kategori);
+        $shopId = session('current_shop_id');
+
+        $dup = Kategori::query()
+            ->where('nama_kategori', $nama)
+            ->when($shopId, fn ($q) => $q->where('shop_id', $shopId))
+            ->when(! $shopId, fn ($q) => $q->whereNull('shop_id'))
+            ->exists();
+        if ($dup) {
+            return response()->json(['message' => 'A category with this name already exists for this location.'], 422);
+        }
+
         $kategori = new Kategori();
-        $kategori->nama_kategori = $request->nama_kategori;
-        $kategori->save();
+        $kategori->nama_kategori = $nama;
+        if ($shopId) {
+            $kategori->shop_id = $shopId;
+        }
+
+        try {
+            $kategori->save();
+        } catch (QueryException $e) {
+            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                return response()->json(['message' => 'A category with this name already exists for this location.'], 422);
+            }
+            throw $e;
+        }
 
         return response()->json('Data saved successfully', 200);
     }
@@ -94,9 +133,38 @@ class KategoriController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'nama_kategori' => 'required|string|max:255',
+        ]);
+
         $kategori = Kategori::find($id);
-        $kategori->nama_kategori = $request->nama_kategori;
-        $kategori->update();
+        if (! $kategori) {
+            return response()->json(['message' => 'Category not found.'], 404);
+        }
+
+        $nama = trim($request->nama_kategori);
+        $shopId = $kategori->shop_id;
+
+        $dup = Kategori::query()
+            ->where('nama_kategori', $nama)
+            ->where('id_kategori', '!=', $kategori->id_kategori)
+            ->when($shopId, fn ($q) => $q->where('shop_id', $shopId))
+            ->when(! $shopId, fn ($q) => $q->whereNull('shop_id'))
+            ->exists();
+        if ($dup) {
+            return response()->json(['message' => 'A category with this name already exists for this location.'], 422);
+        }
+
+        $kategori->nama_kategori = $nama;
+
+        try {
+            $kategori->save();
+        } catch (QueryException $e) {
+            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                return response()->json(['message' => 'A category with this name already exists for this location.'], 422);
+            }
+            throw $e;
+        }
 
         return response()->json('Data saved successfully', 200);
     }
@@ -110,6 +178,9 @@ class KategoriController extends Controller
     public function destroy($id)
     {
         $kategori = Kategori::find($id);
+        if (! $kategori) {
+            return response()->json(['message' => 'Category not found.'], 404);
+        }
         $kategori->delete();
 
         return response(null, 204);

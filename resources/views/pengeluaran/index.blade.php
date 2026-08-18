@@ -14,7 +14,7 @@
     <div class="col-lg-12">
         <div class="box">
             <div class="box-header with-border">
-                <button onclick="addForm('{{ route('pengeluaran.store') }}')" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> New Expenses Entry</button>
+                <button onclick="addForm('{{ route('pengeluaran.store') }}')" class="btn btn-success btn-flat"><i class="fa fa-plus-circle"></i> Record Expense</button>
             </div>
             <div class="box-body table-responsive">
                 <table class="table table-stiped table-bordered table-hover">
@@ -78,6 +78,7 @@
         $('#modal-form form')[0].reset();
         $('#modal-form form').attr('action', url);
         $('#modal-form [name=_method]').val('post');
+        $('#modal-form [name=expense_date]').val(new Date().toISOString().split('T')[0]);
         $('#modal-form [name=deskripsi]').focus();
     }
 
@@ -94,6 +95,7 @@
             .done((response) => {
                 $('#modal-form [name=deskripsi]').val(response.deskripsi);
                 $('#modal-form [name=nominal]').val(response.nominal);
+                $('#modal-form [name=expense_date]').val(response.expense_date || new Date().toISOString().split('T')[0]);
             })
             .fail((errors) => {
                 alert('Unable to display data');

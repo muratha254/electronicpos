@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Pengeluaran;
+use App\Models\Shop;
 
 class PengeluaranController extends Controller
 {
@@ -55,9 +56,30 @@ class PengeluaranController extends Controller
      */
     public function store(Request $request)
     {
-        $pengeluaran = Pengeluaran::create($request->all());
+        $data = $request->validate([
+            'deskripsi' => 'required|string|max:500',
+            'nominal' => 'required|numeric|min:1',
+            'expense_date' => 'nullable|date',
+        ]);
 
-        return response()->json('Data saved successfully', 200);
+        $payload = [
+            'deskripsi' => $data['deskripsi'],
+            'nominal' => (int) round($data['nominal']),
+        ];
+
+        if (!empty($data['expense_date'])) {
+            $payload['created_at'] = $data['expense_date'] . ' ' . now()->format('H:i:s');
+            $payload['updated_at'] = now();
+        }
+
+        $shopId = Shop::preferredSessionShopId();
+        if ($shopId) {
+            $payload['shop_id'] = $shopId;
+        }
+
+        Pengeluaran::create($payload);
+
+        return response()->json('Expense saved successfully', 200);
     }
 
     /**
@@ -68,9 +90,13 @@ class PengeluaranController extends Controller
      */
     public function show($id)
     {
-        $pengeluaran = Pengeluaran::find($id);
+        $pengeluaran = Pengeluaran::findOrFail($id);
 
-        return response()->json($pengeluaran);
+        return response()->json([
+            'deskripsi' => $pengeluaran->deskripsi,
+            'nominal' => $pengeluaran->nominal,
+            'expense_date' => $pengeluaran->created_at?->format('Y-m-d'),
+        ]);
     }
 
     /**
@@ -93,9 +119,26 @@ class PengeluaranController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $pengeluaran = Pengeluaran::find($id)->update($request->all());
+        $data = $request->validate([
+            'deskripsi' => 'required|string|max:500',
+            'nominal' => 'required|numeric|min:1',
+            'expense_date' => 'nullable|date',
+        ]);
 
-        return response()->json('Data saved successfully', 200);
+        $pengeluaran = Pengeluaran::findOrFail($id);
+
+        $payload = [
+            'deskripsi' => $data['deskripsi'],
+            'nominal' => (int) round($data['nominal']),
+        ];
+
+        if (!empty($data['expense_date'])) {
+            $payload['created_at'] = $data['expense_date'] . ' ' . ($pengeluaran->created_at?->format('H:i:s') ?? now()->format('H:i:s'));
+        }
+
+        $pengeluaran->update($payload);
+
+        return response()->json('Expense saved successfully', 200);
     }
 
     /**

@@ -24,7 +24,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Auto backup every 3 hours
+        $schedule->command('app:run-backup')->everyThreeHours()->withoutOverlapping();
     }
 
     /**
@@ -38,4 +39,5 @@ class Kernel extends ConsoleKernel
 
         require base_path('routes/console.php');
     }
+
 }

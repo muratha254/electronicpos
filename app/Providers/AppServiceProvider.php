@@ -3,35 +3,41 @@
 namespace App\Providers;
 
 use App\Models\Setting;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
-        view()->composer('layouts.master', function ($view) {
-            $view->with('setting', Setting::first());
-        });
-        view()->composer('layouts.auth', function ($view) {
-            $view->with('setting', Setting::first());
-        });
-        view()->composer('auth.login', function ($view) {
-            $view->with('setting', Setting::first());
-        });
+        //
     }
 
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
-        //
+        View::composer('*', function ($view) {
+            static $setting;
+
+            if ($setting === null) {
+                try {
+                    $setting = Setting::query()->first();
+                } catch (\Throwable) {
+                    $setting = null;
+                }
+
+                $setting ??= new Setting([
+                    'nama_perusahaan' => config('app.name', 'App'),
+                    'path_logo' => '',
+                ]);
+            }
+
+            $view->with('setting', $setting);
+        });
     }
 }
