@@ -1,12 +1,12 @@
 @extends('layouts.master')
 
 @section('title')
-List of Members
+Customers
 @endsection
 
 @section('breadcrumb')
     @parent
-    <li class="active">List of Memberus</li>
+    <li class="active">Customers</li>
 @endsection
 
 @section('content')
@@ -29,7 +29,10 @@ List of Members
                             <th>Code</th>
                             <th>Name</th>
                             <th>Telephone</th>
+                            <th>Email</th>
                             <th>Address</th>
+                            <th>Status</th>
+                            <th>Outstanding</th>
                             <th width="15%"><i class="fa fa-cog"></i></th>
                         </thead>
                     </table>
@@ -40,6 +43,7 @@ List of Members
 </div>
 <!-- visit "codeastro" for more projects! -->
 @includeIf('member.form')
+@include('customers._pay_modal')
 @endsection
 
 @push('scripts')
@@ -61,7 +65,10 @@ List of Members
                 {data: 'kode_member'},
                 {data: 'nama'},
                 {data: 'telepon'},
+                {data: 'email'},
                 {data: 'alamat'},
+                {data: 'status_label', searchable: false, sortable: false},
+                {data: 'outstanding', searchable: false, sortable: false},
                 {data: 'aksi', searchable: false, sortable: false},
             ]
         });
@@ -108,7 +115,12 @@ List of Members
             .done((response) => {
                 $('#modal-form [name=nama]').val(response.nama);
                 $('#modal-form [name=telepon]').val(response.telepon);
+                $('#modal-form [name=email]').val(response.email);
                 $('#modal-form [name=alamat]').val(response.alamat);
+                $('#modal-form [name=notes]').val(response.notes);
+                $('#modal-form [name=status]').val(response.status || 'active');
+                $('#modal-form [name=credit_limit]').val(response.credit_limit || 0);
+                $('#modal-form [name=allow_credit]').val(response.allow_credit ? '1' : '0');
             })
             .fail((errors) => {
                 alert('Unable to display data');

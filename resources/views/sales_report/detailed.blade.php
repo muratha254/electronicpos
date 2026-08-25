@@ -92,7 +92,10 @@
                                     <th>Receipt No</th>
                                     <th>Customer</th>
                                     <th>Payment Type</th>
+                                    <th>Status</th>
                                     <th class="text-right">Sale Amount</th>
+                                    <th class="text-right">Paid</th>
+                                    <th class="text-right">Balance</th>
                                     <th class="text-right">Cash on Hand</th>
                                     <th class="text-right">Daily Total Sales</th>
                                     <th class="text-right">Net Sales</th>
@@ -110,7 +113,10 @@
                                             {{ $row['payment_method'] }}
                                         </span>
                                     </td>
+                                    <td>{{ $row['payment_status'] ?? '' }}</td>
                                     <td class="text-right">Ksh {{ number_format($row['amount'], 2) }}</td>
+                                    <td class="text-right">Ksh {{ number_format($row['paid'] ?? $row['amount'], 2) }}</td>
+                                    <td class="text-right">Ksh {{ number_format($row['balance'] ?? 0, 2) }}</td>
                                     <td class="text-right">
                                         @if(isset($row['cash_on_hand']) && $row['cash_on_hand'] !== null)
                                             Ksh {{ number_format($row['cash_on_hand'], 2) }}
@@ -123,7 +129,9 @@
                                 </tr>
                                 @else
                                 <tr class="daily-total-row">
-                                    <td colspan="4" class="text-right"><strong>Daily Totals for {{ date('F d, Y', strtotime($row['date'])) }}:</strong></td>
+                                    <td colspan="6" class="text-right"><strong>Daily Totals for {{ date('F d, Y', strtotime($row['date'])) }}:</strong></td>
+                                    <td class="text-right">-</td>
+                                    <td class="text-right">-</td>
                                     <td class="text-right">-</td>
                                     <td class="text-right"><strong>Ksh {{ number_format($row['cash_on_hand'], 2) }}</strong></td>
                                     <td class="text-right"><strong>Ksh {{ number_format($row['total_sales'], 2) }}</strong></td>
@@ -132,13 +140,13 @@
                                 @endif
                                 @empty
                                 <tr>
-                                    <td colspan="8" class="text-center">No data available for the selected period.</td>
+                                    <td colspan="11" class="text-center">No data available for the selected period.</td>
                                 </tr>
                                 @endforelse
                             </tbody>
                             <tfoot>
                                 <tr class="bg-primary">
-                                    <th colspan="5" class="text-right">Grand Total:</th>
+                                    <th colspan="8" class="text-right">Grand Total:</th>
                                     <th class="text-right">Ksh {{ number_format($totalCashOnHand, 2) }}</th>
                                     <th class="text-right">Ksh {{ number_format($totalSales, 2) }}</th>
                                     <th class="text-right">Ksh {{ number_format($totalNetSales, 2) }}</th>

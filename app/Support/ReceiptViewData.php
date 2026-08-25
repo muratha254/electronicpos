@@ -57,14 +57,26 @@ class ReceiptViewData
         }
 
         $customerName = '';
+        $customerPhone = '';
         if (! empty($penjualan->member) && trim((string) ($penjualan->member->nama ?? '')) !== '') {
             $customerName = trim((string) $penjualan->member->nama);
+            $customerPhone = trim((string) ($penjualan->member->telepon ?? ''));
+        }
+        if ($customerName === '') {
+            $customerName = 'Walk-in Customer';
         }
 
         $receiptPayable = (float) ($penjualan->bayar ?? 0);
         if ($receiptPayable <= 0) {
             $receiptPayable = (float) ($penjualan->total_harga ?? 0);
         }
+        $receiptPaid = (float) ($penjualan->diterima ?? 0);
+        $receiptBalance = max(0, $receiptPayable - $receiptPaid);
+        $receiptPaymentStatus = \App\Services\CustomerCreditService::statusLabel(
+            method_exists($penjualan, 'resolvedPaymentStatus')
+                ? $penjualan->resolvedPaymentStatus()
+                : \App\Services\CustomerCreditService::statusFromAmounts($receiptPayable, $receiptPaid)
+        );
 
         $logoPath = trim((string) ($setting->path_logo ?? ''));
 
@@ -85,7 +97,11 @@ class ReceiptViewData
             'receiptEoe',
             'saleDate',
             'customerName',
+            'customerPhone',
             'receiptPayable',
+            'receiptPaid',
+            'receiptBalance',
+            'receiptPaymentStatus',
             'logoPath',
             'servedByName'
         );

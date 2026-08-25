@@ -31,11 +31,16 @@
                 'penjualan.detailed-report',
                 'produk.catalog',
             ];
+            $customerRoutes = [
+                'member.index', 'member.create', 'member.edit', 'member.show',
+                'customers.index', 'customers.show', 'customers.outstanding',
+                'customers.payments', 'customers.pay', 'customers.report',
+            ];
             $posRoute = 'transaksi.baru';
             $expenseRoutes = ['pengeluaran.index'];
             $reportRoutes = [
                 'sales-report.summary', 'sales-report.detailed', 'report.product', 'report.index',
-                'reports.expenses', 'reports.earnings',
+                'reports.expenses', 'reports.earnings', 'customers.report',
             ];
             $systemRoutes = ['user.index', 'setting.index', 'backup.index'];
             $purchaseOrderRoutes = [
@@ -150,6 +155,23 @@
             </li>
             @endif
 
+            @if($u && ($u->hasModulePermission('sales','read') || $u->hasModulePermission('inventory','read') || $u->hasRole('admin')))
+            @php($customerOpen = in_array($routeName, $customerRoutes))
+            <li class="treeview {{ $customerOpen ? 'menu-open active' : '' }}">
+                <a href="#">
+                    <i class="fa fa-users"></i> <span>Customers</span>
+                    <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                </a>
+                <ul class="treeview-menu" style="{{ $customerOpen ? 'display:block;' : '' }}">
+                    <li><a href="{{ route('customers.index') }}"><i class="fa fa-circle-o"></i> All Customers</a></li>
+                    <li><a href="{{ route('customers.index') }}"><i class="fa fa-circle-o"></i> Add Customer</a></li>
+                    <li><a href="{{ route('customers.outstanding') }}"><i class="fa fa-circle-o"></i> Customer Accounts</a></li>
+                    <li><a href="{{ route('customers.outstanding') }}"><i class="fa fa-circle-o"></i> Outstanding Balances</a></li>
+                    <li><a href="{{ route('customers.payments') }}"><i class="fa fa-circle-o"></i> Payment History</a></li>
+                </ul>
+            </li>
+            @endif
+
             @if($u && ($u->hasModulePermission('expense','read') || $u->hasRole('admin')))
             @php($expenseOpen = in_array($routeName, $expenseRoutes))
             <li class="{{ $expenseOpen ? 'active' : '' }}">
@@ -169,6 +191,7 @@
                 <ul class="treeview-menu" style="{{ $reportOpen ? 'display:block;' : '' }}">
                     <li><a href="{{ route('sales-report.summary') }}"><i class="fa fa-circle-o"></i> Sales Summary</a></li>
                     <li><a href="{{ route('sales-report.detailed') }}"><i class="fa fa-circle-o"></i> Sales Detailed</a></li>
+                    <li><a href="{{ route('customers.report') }}"><i class="fa fa-circle-o"></i> Credit &amp; Outstanding</a></li>
                     <li><a href="{{ route('report.product') }}"><i class="fa fa-circle-o"></i> Product Report</a></li>
                     <li><a href="{{ route('report.index') }}"><i class="fa fa-circle-o"></i> Sales Reports</a></li>
                     @if($u && ($u->hasModulePermission('reports','read') || $u->hasModulePermission('expense','read') || $u->hasRole('admin')))

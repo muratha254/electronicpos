@@ -68,7 +68,7 @@ class Produk extends Model
     public function scopeForCurrentShop($query)
     {
         $shopId = session('current_shop_id');
-        if ($shopId) {
+        if ($shopId && Schema::hasColumn($this->getTable(), 'shop_id')) {
             return $query->where('shop_id', $shopId);
         }
         return $query;

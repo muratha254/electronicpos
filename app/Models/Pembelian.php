@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 class Pembelian extends Model
 {
@@ -31,7 +32,7 @@ class Pembelian extends Model
     public function scopeForCurrentShop($query)
     {
         $shopId = session('current_shop_id');
-        if ($shopId) {
+        if ($shopId && Schema::hasColumn($this->getTable(), 'shop_id')) {
             return $query->where('shop_id', $shopId);
         }
         return $query;

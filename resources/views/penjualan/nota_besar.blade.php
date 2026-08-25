@@ -82,6 +82,14 @@
             <td width="50%">Date: {{ $saleDate->format('d-m-Y') }}</td>
             <td width="50%">No: {{ $penjualan->receiptno }}</td>
         </tr>
+        <tr>
+            <td colspan="2">Customer: {{ $customerName !== '' ? $customerName : 'Walk-in Customer' }}</td>
+        </tr>
+        @if($customerName !== '' && strcasecmp($customerName, 'Walk-in Customer') !== 0 && !empty($customerPhone) && strtoupper($customerPhone) !== 'N/A')
+        <tr>
+            <td colspan="2">Phone: {{ $customerPhone }}</td>
+        </tr>
+        @endif
     </table>
 
     <table class="data" style="margin-top: 12px;">
@@ -118,6 +126,18 @@
             <tr>
                 <td colspan="4" class="text-right"><strong>TOTAL</strong></td>
                 <td class="text-right"><strong>{{ format_uang($receiptPayable) }}</strong></td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right">Paid</td>
+                <td class="text-right">{{ format_uang($receiptPaid) }}</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right">Balance</td>
+                <td class="text-right">{{ format_uang($receiptBalance) }}</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right">Status</td>
+                <td class="text-right"><strong>{{ strtoupper($receiptPaymentStatus) }}</strong></td>
             </tr>
         </tfoot>
     </table>

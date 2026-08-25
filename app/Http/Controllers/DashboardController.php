@@ -33,12 +33,18 @@ class DashboardController extends Controller
         $pembelian = Pembelian::forCurrentShop()->sum('bayar');
 
         $outOfStockCount = Produk::forCurrentShop()->where('stok', '<=', 0)->count();
-        $outOfStockProducts = Produk::forCurrentShop()
-            ->with('shop:id,shop_name')
+        $outOfStockCols = ['id_produk', 'nama_produk', 'stok'];
+        if (Schema::hasColumn('produk', 'shop_id')) {
+            $outOfStockCols[] = 'shop_id';
+        }
+        $outOfStockQuery = Produk::forCurrentShop()
             ->where('stok', '<=', 0)
             ->orderBy('nama_produk')
-            ->limit(10)
-            ->get(['id_produk', 'nama_produk', 'stok', 'shop_id']);
+            ->limit(10);
+        if (Schema::hasColumn('produk', 'shop_id')) {
+            $outOfStockQuery->with('shop:id,shop_name');
+        }
+        $outOfStockProducts = $outOfStockQuery->get($outOfStockCols);
 
         $tanggal_awal = date('Y-m-01');
         $tanggal_akhir = date('Y-m-d');
@@ -139,17 +145,19 @@ class DashboardController extends Controller
                     'penjualan.saledate',
                     'penjualan.created_at',
                     'penjualan.bayar',
-                    'penjualan.payment_method',
                 ];
                 $sel = [
                     'penjualan.id_penjualan',
                     'penjualan.saledate',
                     'penjualan.created_at',
                     'penjualan.bayar',
-                    'penjualan.payment_method',
                     DB::raw('COALESCE(SUM(penjualan_detail.jumlah), 0) as total_qty'),
                     DB::raw('COALESCE(MIN(produk.nama_produk), "Unknown Product") as product_name'),
                 ];
+                if (Schema::hasColumn('penjualan', 'payment_method')) {
+                    $sel[] = 'penjualan.payment_method';
+                    $gb[] = 'penjualan.payment_method';
+                }
                 if (Schema::hasColumn('penjualan', 'sales_channel')) {
                     $sel[] = 'penjualan.sales_channel';
                     $gb[] = 'penjualan.sales_channel';
@@ -179,21 +187,27 @@ class DashboardController extends Controller
             });
 
         // 2. Stock health (low stock / expiring)
-        $lowStockProducts = Produk::forCurrentShop()
-            ->where('stok', '>', 0)
-            ->whereNotNull('reorder')
-            ->whereRaw('stok <= reorder')
-            ->orderBy('stok', 'asc')
-            ->limit(10)
-            ->get(['id_produk', 'nama_produk', 'stok', 'reorder']);
-        
-        $expiringProducts = Produk::forCurrentShop()
-            ->whereNotNull('expiry_date')
-            ->whereBetween('expiry_date', [Carbon::today(), Carbon::today()->addDays(30)])
-            ->where('stok', '>', 0)
-            ->orderBy('expiry_date', 'asc')
-            ->limit(10)
-            ->get(['id_produk', 'nama_produk', 'expiry_date', 'stok']);
+        $lowStockProducts = collect();
+        if (Schema::hasColumn('produk', 'reorder')) {
+            $lowStockProducts = Produk::forCurrentShop()
+                ->where('stok', '>', 0)
+                ->whereNotNull('reorder')
+                ->whereRaw('stok <= reorder')
+                ->orderBy('stok', 'asc')
+                ->limit(10)
+                ->get(['id_produk', 'nama_produk', 'stok', 'reorder']);
+        }
+
+        $expiringProducts = collect();
+        if (Schema::hasColumn('produk', 'expiry_date')) {
+            $expiringProducts = Produk::forCurrentShop()
+                ->whereNotNull('expiry_date')
+                ->whereBetween('expiry_date', [Carbon::today(), Carbon::today()->addDays(30)])
+                ->where('stok', '>', 0)
+                ->orderBy('expiry_date', 'asc')
+                ->limit(10)
+                ->get(['id_produk', 'nama_produk', 'expiry_date', 'stok']);
+        }
 
         // 3. Top 10 selling items (by quantity sold)
         $topSellingItems = PenjualanDetail::join('penjualan', 'penjualan_detail.id_penjualan', '=', 'penjualan.id_penjualan')
@@ -221,33 +235,50 @@ class DashboardController extends Controller
             ->get();
 
         // 4. Outstanding supplier payments
-        $outstandingPayments = PembelianDetail::select(
-                'pembelian.id_supplier',
-                'supplier.nama as supplier_name',
-                DB::raw('SUM(pembelian_detail.subtotal - COALESCE(pembelian_detail.amount_paid, 0)) as outstanding_amount'),
-                DB::raw('COUNT(*) as item_count')
-            )
-            ->join('pembelian', 'pembelian_detail.id_pembelian', '=', 'pembelian.id_pembelian')
-            ->join('supplier', 'pembelian.id_supplier', '=', 'supplier.id_supplier')
-            ->whereRaw('pembelian_detail.subtotal - COALESCE(pembelian_detail.amount_paid, 0) > 0')
-            ->when($shopId && Schema::hasColumn('pembelian', 'shop_id'), function ($q) use ($shopId) {
-                $q->where('pembelian.shop_id', $shopId);
-            })
-            ->groupBy('pembelian.id_supplier', 'supplier.nama')
-            ->orderBy('outstanding_amount', 'desc')
-            ->get();
+        $outstandingPayments = collect();
+        if (Schema::hasColumn('pembelian_detail', 'amount_paid')) {
+            $outstandingPayments = PembelianDetail::select(
+                    'pembelian.id_supplier',
+                    'supplier.nama as supplier_name',
+                    DB::raw('SUM(pembelian_detail.subtotal - COALESCE(pembelian_detail.amount_paid, 0)) as outstanding_amount'),
+                    DB::raw('COUNT(*) as item_count')
+                )
+                ->join('pembelian', 'pembelian_detail.id_pembelian', '=', 'pembelian.id_pembelian')
+                ->join('supplier', 'pembelian.id_supplier', '=', 'supplier.id_supplier')
+                ->whereRaw('pembelian_detail.subtotal - COALESCE(pembelian_detail.amount_paid, 0) > 0')
+                ->when($shopId && Schema::hasColumn('pembelian', 'shop_id'), function ($q) use ($shopId) {
+                    $q->where('pembelian.shop_id', $shopId);
+                })
+                ->groupBy('pembelian.id_supplier', 'supplier.nama')
+                ->orderBy('outstanding_amount', 'desc')
+                ->get();
+        }
         
         $totalOutstanding = $outstandingPayments->sum('outstanding_amount');
 
         // 5. Compliance alerts
         $complianceAlerts = [];
         
-        // Expired products
-        $expiredCount = Produk::forCurrentShop()
-            ->whereNotNull('expiry_date')
-            ->where('expiry_date', '<', Carbon::today())
-            ->where('stok', '>', 0)
-            ->count();
+        $expiredCount = 0;
+        $expiringSoonCount = 0;
+        $nearExpiryAndExpiredCount = 0;
+        if (Schema::hasColumn('produk', 'expiry_date')) {
+            $expiredCount = Produk::forCurrentShop()
+                ->whereNotNull('expiry_date')
+                ->where('expiry_date', '<', Carbon::today())
+                ->where('stok', '>', 0)
+                ->count();
+            $expiringSoonCount = Produk::forCurrentShop()
+                ->whereNotNull('expiry_date')
+                ->whereBetween('expiry_date', [Carbon::today(), Carbon::today()->addDays(7)])
+                ->where('stok', '>', 0)
+                ->count();
+            $nearExpiryAndExpiredCount = Produk::whereNotNull('expiry_date')
+                ->forCurrentShop()
+                ->where('expiry_date', '<=', Carbon::today()->addDays(30))
+                ->where('stok', '>', 0)
+                ->count();
+        }
         if ($expiredCount > 0) {
             $complianceAlerts[] = [
                 'type' => 'danger',
@@ -256,13 +287,6 @@ class DashboardController extends Controller
                 'link' => route('produk.index')
             ];
         }
-        
-        // Products expiring in 7 days
-        $expiringSoonCount = Produk::forCurrentShop()
-            ->whereNotNull('expiry_date')
-            ->whereBetween('expiry_date', [Carbon::today(), Carbon::today()->addDays(7)])
-            ->where('stok', '>', 0)
-            ->count();
         if ($expiringSoonCount > 0) {
             $complianceAlerts[] = [
                 'type' => 'warning',
@@ -281,14 +305,6 @@ class DashboardController extends Controller
                 'link' => route('produk.index')
             ];
         }
-
-        // Calculate near-expiry & expired medicines count
-        // Near-expiry: expiring within 30 days (including expired)
-        $nearExpiryAndExpiredCount = Produk::whereNotNull('expiry_date')
-            ->forCurrentShop()
-            ->where('expiry_date', '<=', Carbon::today()->addDays(30))
-            ->where('stok', '>', 0)
-            ->count();
 
         $shopStockUnitsTotal = (float) Produk::forCurrentShop()->sum('stok');
 

@@ -112,7 +112,15 @@ class PenjualanDetailController extends Controller
             }
         }
         $produk = $query->get();
-        $member = Member::orderBy('nama')->get();
+        $creditService = app(\App\Services\CustomerCreditService::class);
+        $walkIn = $creditService->ensureWalkInCustomer();
+        $memberQuery = Member::query();
+        if (Schema::hasColumn('member', 'status')) {
+            $memberQuery->where(function ($q) {
+                $q->where('status', 'active')->orWhereNull('status');
+            });
+        }
+        $member = $memberQuery->orderByDesc('is_walk_in')->orderBy('nama')->get();
         $diskon = Setting::first()->diskon ?? 0;
 
         // Check whether there are any transactions in progress
@@ -139,7 +147,12 @@ class PenjualanDetailController extends Controller
                 }
             }
             
-            $memberSelected = $penjualan->member ?? new Member();
+            $memberSelected = $penjualan->member;
+            if (!$memberSelected) {
+                $penjualan->id_member = $walkIn->id_member;
+                $penjualan->save();
+                $memberSelected = $walkIn;
+            }
             $shops = Shop::orderBy('shop_code')->get();
 
             $defaultSalesChannel = 'direct';
@@ -177,7 +190,8 @@ class PenjualanDetailController extends Controller
                 'memberSelected',
                 'shops',
                 'defaultSalesChannel',
-                'defaultPaymentMode'
+                'defaultPaymentMode',
+                'walkIn'
             ));
         }
 

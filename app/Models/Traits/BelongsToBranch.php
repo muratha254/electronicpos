@@ -3,6 +3,7 @@
 namespace App\Models\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Trait for models that belong to a branch (shop).
@@ -17,15 +18,26 @@ trait BelongsToBranch
     {
         static::addGlobalScope('branch', function (Builder $builder) {
             $shopId = session('current_shop_id');
-            if ($shopId !== null && $shopId !== '') {
-                $table = (new static)->getTable();
-                $builder->where($table . '.shop_id', $shopId);
+            if ($shopId === null || $shopId === '') {
+                return;
             }
+
+            $table = (new static)->getTable();
+            if (!Schema::hasColumn($table, 'shop_id')) {
+                return;
+            }
+
+            $builder->where(function ($query) use ($table, $shopId) {
+                $query->where($table . '.shop_id', $shopId);
+                if ($table === 'member' && Schema::hasColumn($table, 'is_walk_in')) {
+                    $query->orWhere($table . '.is_walk_in', 1);
+                }
+            });
         });
 
         // When creating, set shop_id from session if not already set
         static::creating(function ($model) {
-            if (empty($model->shop_id) && session()->has('current_shop_id')) {
+            if (empty($model->shop_id) && session()->has('current_shop_id') && Schema::hasColumn($model->getTable(), 'shop_id')) {
                 $model->shop_id = session('current_shop_id');
             }
         });

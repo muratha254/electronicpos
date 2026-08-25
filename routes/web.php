@@ -6,6 +6,7 @@ use App\Http\Controllers\{
     LaporanController,
     ProdukController,
     MemberController,
+    CustomerAccountController,
     PengeluaranController,
     PembelianController,
     PembelianDetailController,
@@ -88,6 +89,18 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/marketplace-import/sales-report/pdf', [MarketplaceImportController::class, 'salesReportPdf'])->name('marketplace-import.sales-report-pdf');
         Route::get('/marketplace-import/inventory-logs', [MarketplaceImportController::class, 'inventoryLogs'])->name('marketplace-import.inventory-logs');
 
+        Route::get('/member/data', [MemberController::class, 'data'])->name('member.data');
+        Route::post('/member/cetak-member', [MemberController::class, 'cetakMember'])->name('member.cetak_member');
+        Route::resource('/member', MemberController::class);
+
+        Route::get('/customers/search', [CustomerAccountController::class, 'search'])->name('customers.search');
+        Route::post('/customers/quick-store', [CustomerAccountController::class, 'quickStore'])->name('customers.quick-store');
+        Route::get('/customers/outstanding', [CustomerAccountController::class, 'outstanding'])->name('customers.outstanding');
+        Route::get('/customers/payments', [CustomerAccountController::class, 'payments'])->name('customers.payments');
+        Route::get('/customers/{id}/pay', [CustomerAccountController::class, 'payForm'])->name('customers.pay');
+        Route::post('/customers/{id}/pay', [CustomerAccountController::class, 'recordPayment'])->name('customers.pay.store');
+        Route::get('/customers/{id}', [CustomerAccountController::class, 'show'])->name('customers.show');
+        Route::get('/customers', [MemberController::class, 'index'])->name('customers.index');
     });
 
     // Purchase orders: administrators only (create, list, receive, approve)
@@ -159,7 +172,6 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/produk/out-of-stock/count', [ProdukController::class, 'outOfStockCount'])->name('produk.out_of_stock.count');
         Route::resource('/produk', ProdukController::class);
 
-        Route::get('/member/data', [MemberController::class, 'data'])->name('member.data');
         Route::get('/shop/data', [ShopController::class, 'data'])->name('shop.data');
         Route::get('/shop/{shop}/products', [ShopController::class, 'products'])->name('shop.products');
         Route::get('/shop/{shop}/products/data', [ShopController::class, 'productsData'])->name('shop.products.data');
@@ -178,9 +190,6 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/warehouse/trace/movements-json', [\App\Http\Controllers\WarehouseController::class, 'traceMovementsJson'])->name('warehouse.trace.movements_json');
         Route::get('/warehouse/work-here', [\App\Http\Controllers\WarehouseController::class, 'workHere'])->name('warehouse.work_here');
         Route::get('/warehouse/add-products', [\App\Http\Controllers\WarehouseController::class, 'addProductsToStore'])->name('warehouse.add_products');
-
-        Route::post('/member/cetak-member', [MemberController::class, 'cetakMember'])->name('member.cetak_member');
-        Route::resource('/member', MemberController::class);
 
         Route::get('/supplier/data', [SupplierController::class, 'data'])->name('supplier.data');
         Route::get('/supplier/{id}/consignment', [SupplierController::class, 'consignment'])->name('supplier.consignment');
@@ -339,6 +348,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/sales-report/export-detailed-pdf', [SalesReportController::class, 'exportDetailedPdf'])->name('sales-report.export-detailed-pdf');
         Route::get('/sales-report/export-summary-excel', [SalesReportController::class, 'exportSummaryExcel'])->name('sales-report.export-summary-excel');
         Route::get('/sales-report/export-detailed-excel', [SalesReportController::class, 'exportDetailedExcel'])->name('sales-report.export-detailed-excel');
+        Route::get('/reports/customer-credit', [CustomerAccountController::class, 'report'])->name('customers.report');
         
         // Supplier Payment Reports
         Route::get('/reports/supplier-payments', [ReportController::class, 'supplierPayments'])->name('reports.supplier-payments');

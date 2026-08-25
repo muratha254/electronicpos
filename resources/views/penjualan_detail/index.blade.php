@@ -58,6 +58,86 @@ Sales Transactions
         height: 38px;
     }
 
+    .pos-header-field.pos-customer-field {
+        min-width: 0;
+        flex: 0 0 auto;
+    }
+
+    .pos-customer-select-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .pos-customer-select-wrap {
+        position: relative;
+        width: 220px;
+        min-width: 220px;
+        max-width: 220px;
+        overflow: visible;
+        z-index: 20;
+    }
+
+    .pos-customer-select-wrap .select2-container,
+    .pos-customer-select-wrap .select2-container .select2-selection--single {
+        width: 220px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .pos-customer-select-wrap .select2-container--default .select2-selection--single {
+        height: 38px !important;
+        font-size: 13px !important;
+        line-height: 36px !important;
+        padding: 0 8px !important;
+    }
+
+    .pos-customer-select-wrap .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 36px !important;
+        font-size: 13px !important;
+        padding-left: 0 !important;
+        padding-right: 18px !important;
+    }
+
+    .pos-customer-select-wrap .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px !important;
+        top: 0 !important;
+        right: 4px !important;
+    }
+
+    .select2-customer-dropdown {
+        min-width: 0 !important;
+        width: 220px !important;
+        max-width: 220px !important;
+        z-index: 10050 !important;
+        box-sizing: border-box !important;
+    }
+
+    .select2-customer-dropdown .select2-search--dropdown .select2-search__field {
+        height: 32px !important;
+        font-size: 13px !important;
+        padding: 4px 8px !important;
+        margin: 6px !important;
+        width: calc(100% - 12px) !important;
+        border-width: 1px !important;
+    }
+
+    .select2-customer-dropdown .select2-results {
+        max-height: 220px !important;
+    }
+
+    .select2-customer-dropdown .select2-results__option {
+        padding: 6px 10px !important;
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+        min-height: 0 !important;
+    }
+
+    .pos-customer-add {
+        height: 38px;
+        flex-shrink: 0;
+    }
+
     .pos-header-actions-row {
         display: flex;
         margin-top: 10px;
@@ -174,6 +254,54 @@ Sales Transactions
         grid-column: 1;
     }
 
+    .pos-summary-status {
+        grid-column: 2;
+    }
+
+    .pos-summary-paid,
+    .pos-summary-balance,
+    .pos-summary-paystatus {
+        grid-column: span 1;
+    }
+
+    .pos-summary-paystatus .form-control {
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .pos-summary-paystatus .form-control.is-paid {
+        background: #d4edda;
+        color: #155724;
+        border-color: #c3e6cb;
+    }
+
+    .pos-summary-paystatus .form-control.is-partial {
+        background: #fff3cd;
+        color: #856404;
+        border-color: #ffeeba;
+    }
+
+    .pos-summary-paystatus .form-control.is-credit {
+        background: #f8d7da;
+        color: #721c24;
+        border-color: #f5c6cb;
+    }
+
+    .pos-pay-modal-total {
+        font-size: 22px;
+        font-weight: 700;
+        color: #155724;
+        margin: 0 0 12px;
+    }
+
+    .pos-pay-modal-amount {
+        font-size: 28px !important;
+        height: 52px !important;
+        font-weight: 700;
+        text-align: right;
+    }
+    }
+
     .pos-summary-payment label {
         display: block;
         font-size: 12px;
@@ -250,42 +378,40 @@ Sales Transactions
         background: #f0f0f0;
     }
 
-    /* Enhanced Product Search Dropdown Styling */
+    /* Product search only — do not apply to the customer selector */
     #product_selector {
         font-size: 16px !important;
         height: 45px !important;
         padding: 8px 12px !important;
     }
 
-    .select2-container--default .select2-selection--single {
+    .pos-header-search .select2-container--default .select2-selection--single {
         height: 45px !important;
         font-size: 16px !important;
         line-height: 45px !important;
         padding: 0 12px !important;
     }
 
-    .select2-container--default .select2-selection--single .select2-selection__rendered {
+    .pos-header-search .select2-container--default .select2-selection--single .select2-selection__rendered {
         line-height: 45px !important;
         font-size: 16px !important;
         padding-left: 0 !important;
     }
 
-    .select2-container--default .select2-selection--single .select2-selection__arrow {
+    .pos-header-search .select2-container--default .select2-selection--single .select2-selection__arrow {
         height: 45px !important;
         top: 0 !important;
         right: 8px !important;
     }
 
-    /* Dropdown Container - Make it larger and more prominent */
-    .select2-container--default .select2-dropdown {
+    .select2-product-dropdown {
         border: 2px solid #3c8dbc !important;
         box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
         min-width: 600px !important;
         z-index: 9999 !important;
     }
 
-    /* Search Input Field - Larger */
-    .select2-container--default .select2-search--dropdown .select2-search__field {
+    .select2-product-dropdown .select2-search--dropdown .select2-search__field {
         height: 45px !important;
         font-size: 18px !important;
         padding: 10px 15px !important;
@@ -296,50 +422,46 @@ Sales Transactions
         outline: none !important;
     }
 
-    .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+    .select2-product-dropdown .select2-search--dropdown .select2-search__field:focus {
         border-color: #2e6da4 !important;
         box-shadow: 0 0 8px rgba(60, 141, 188, 0.3) !important;
     }
 
-    /* Results List - Larger and easier to read */
-    .select2-container--default .select2-results {
+    .select2-product-dropdown .select2-results {
         max-height: 400px !important;
         padding: 5px 0 !important;
     }
 
-    .select2-container--default .select2-results__option {
+    .select2-product-dropdown .select2-results__option {
         padding: 12px 15px !important;
         font-size: 15px !important;
         line-height: 1.5 !important;
         min-height: 50px !important;
     }
 
-    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+    .select2-product-dropdown .select2-results__option--highlighted[aria-selected] {
         background-color: #3c8dbc !important;
         font-size: 15px !important;
         padding: 12px 15px !important;
     }
 
-    .select2-container--default .select2-results__option[aria-selected=true] {
+    .select2-product-dropdown .select2-results__option[aria-selected=true] {
         background-color: #ddd !important;
     }
 
-    /* Results with stock info - Make it more readable */
-    .select2-container--default .select2-results__option .text-muted {
+    .select2-product-dropdown .select2-results__option .text-muted {
         font-size: 13px !important;
         margin-top: 5px !important;
         display: block !important;
     }
 
-    /* Loading indicator */
-    .select2-container--default .select2-results__option[role=status] {
+    .select2-product-dropdown .select2-results__option[role=status] {
         padding: 15px !important;
         font-size: 15px !important;
         text-align: center !important;
     }
 
-    /* No results message */
-    .select2-container--default .select2-results__option[aria-disabled=true] {
+    .select2-product-dropdown .select2-results__option[aria-disabled=true] {
         padding: 15px !important;
         font-size: 15px !important;
         text-align: center !important;
@@ -384,6 +506,8 @@ Sales Transactions
         $posSelectedChannel = 'direct';
     }
     $posDefaultPayment = $defaultPaymentMode ?? 'Cash';
+    $walkIn = $walkIn ?? $memberSelected;
+    $posCustomerId = old('id_member', $memberSelected->id_member ?? $walkIn->id_member);
 @endphp
 <div class="row pos-page">
     <div class="col-lg-12">
@@ -406,6 +530,17 @@ Sales Transactions
                             <div class="pos-header-field">
                                 <label for="saledate">Date</label>
                                 <input type="date" id="saledate" class="form-control" name="saledate" value="{{ \Carbon\Carbon::now()->toDateString() }}">
+                            </div>
+                            <div class="pos-header-field pos-customer-field">
+                                <label for="customer_selector">Customer</label>
+                                <div class="pos-customer-select-row">
+                                    <div class="pos-customer-select-wrap">
+                                        <select id="customer_selector" class="form-control"></select>
+                                    </div>
+                                    <button type="button" class="btn btn-default btn-flat pos-customer-add" id="btn-quick-add-customer" title="Add customer">
+                                        <i class="fa fa-user-plus"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -457,13 +592,12 @@ Sales Transactions
                             <input type="hidden" name="total" id="total">
                             <input type="hidden" name="total_item" id="total_item">
                             <input type="hidden" name="bayar" id="bayar">
-                            <input type="hidden" name="id_member" id="id_member" value="{{ $memberSelected->id_member }}">
+                            <input type="hidden" name="id_member" id="id_member" value="{{ $posCustomerId }}">
                             <input type="date" id="saledate2" class="hiddendatepicker" name="saledate2">
                             <input type="hidden" name="ReceiptNo" id="ReceiptNo" value="{{ $penjualan->receiptno ?? '' }}">
                             <input type="hidden" name="discount_type" id="discount_type_hidden">
                             <input type="hidden" id="salesChannel" name="salesChannel" value="{{ $posSelectedChannel }}">
                             <input type="hidden" id="default_channel_order_ref" value="">
-                            <input type="hidden" id="diterima" name="diterima" value="{{ $penjualan->diterima ?? 0 }}">
                             <input type="hidden" id="kembali" name="kembali" value="0">
                             @error('ReceiptNo')
                             <div class="alert alert-danger">{{ $message }}</div>
@@ -489,7 +623,7 @@ Sales Transactions
                                     <div class="form-group">
                                         <label for="diskon" class="control-label">Discount</label>
                                         <input type="number" name="diskon" id="diskon" class="form-control"
-                                               value="{{ ! empty($memberSelected->id_member) ? $diskon : 0 }}"
+                                               value="{{ !empty($memberSelected->id_member) && !$memberSelected->isWalkIn() ? $diskon : 0 }}"
                                                step="0.01" min="0">
                                     </div>
                                 </div>
@@ -512,16 +646,6 @@ Sales Transactions
                                     <label for="bayarrp">Total Payable</label>
                                     <input type="text" id="bayarrp" class="form-control" readonly value="Ksh 0">
                                 </div>
-                                <div class="pos-summary-payment">
-                                    <label for="paymentMode">Payment Mode</label>
-                                    <select id="paymentMode" name="paymentMode" class="form-control" required>
-                                        <option value="">Select Payment Mode</option>
-                                        <option value="Cash" {{ old('paymentMode', $posDefaultPayment) === 'Cash' ? 'selected' : '' }}>Cash</option>
-                                        <option value="Mpesa" {{ old('paymentMode', $posDefaultPayment) === 'Mpesa' ? 'selected' : '' }}>Mpesa</option>
-                                        <option value="Card" {{ old('paymentMode', $posDefaultPayment) === 'Card' ? 'selected' : '' }}>Card</option>
-                                        <option value="Split" {{ old('paymentMode', $posDefaultPayment) === 'Split' ? 'selected' : '' }}>Split (Cash/Mpesa/Card)</option>
-                                    </select>
-                                </div>
                                 <div class="pos-summary-complete">
                                     <button type="button" class="btn btn-success btn-flat pos-complete-btn btn-simpan">
                                         <i class="fa fa-check-circle"></i> Complete &amp; Save Transaction
@@ -529,24 +653,86 @@ Sales Transactions
                                 </div>
                             </div>
 
-                            <div id="splitPaymentWrap" class="pos-hidden-fields">
-                                <div class="row">
-                                    <div class="col-xs-4">
-                                        <div class="form-group">
-                                            <label for="split_cash" class="control-label">Split Cash</label>
-                                            <input type="number" id="split_cash" name="split_cash" class="form-control split-payment-input" value="0" step="0.01" min="0" autocomplete="off">
+                            <input type="hidden" id="diterima" name="diterima" value="{{ $penjualan->diterima ?? 0 }}">
+                            <input type="hidden" id="payment_status" name="payment_status" value="paid">
+                            <input type="hidden" id="paymentMode" name="paymentMode" value="{{ old('paymentMode', $posDefaultPayment) }}">
+                            <input type="hidden" id="payment_reference" name="payment_reference" value="">
+                            <input type="hidden" id="split_cash" name="split_cash" value="0">
+                            <input type="hidden" id="split_mpesa" name="split_mpesa" value="0">
+                            <input type="hidden" id="split_card" name="split_card" value="0">
+
+                            <div class="modal fade" id="modal-amount-received" tabindex="-1" role="dialog" data-backdrop="static">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary">
+                                            <button type="button" class="close" data-dismiss="modal" style="color:#fff;opacity:1;"><span>&times;</span></button>
+                                            <h4 class="modal-title"><i class="fa fa-money"></i> Amount Received</h4>
                                         </div>
-                                    </div>
-                                    <div class="col-xs-4">
-                                        <div class="form-group">
-                                            <label for="split_mpesa" class="control-label">Split Mpesa</label>
-                                            <input type="number" id="split_mpesa" name="split_mpesa" class="form-control split-payment-input" value="0" step="0.01" min="0" autocomplete="off">
+                                        <div class="modal-body">
+                                            <p class="text-muted" style="margin-bottom:6px;">
+                                                Customer: <strong id="pay_modal_customer">Walk-in Customer</strong>
+                                            </p>
+                                            <p class="pos-pay-modal-total">Total Payable: <span id="pay_modal_total">Ksh 0</span></p>
+
+                                            <div class="form-group">
+                                                <label for="diterima_modal">Amount Received</label>
+                                                <input type="number" id="diterima_modal" class="form-control pos-pay-modal-amount" min="0" step="0.01" autocomplete="off">
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-xs-6">
+                                                    <div class="form-group">
+                                                        <label>Balance / Change</label>
+                                                        <input type="text" id="balance_display" class="form-control" readonly value="Ksh 0">
+                                                    </div>
+                                                </div>
+                                                <div class="col-xs-6">
+                                                    <div class="form-group pos-summary-paystatus">
+                                                        <label>Payment Status</label>
+                                                        <input type="text" id="payment_status_label" class="form-control" readonly value="PAID">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="paymentMode_modal">Payment Mode</label>
+                                                <select id="paymentMode_modal" class="form-control">
+                                                    <option value="Cash" {{ old('paymentMode', $posDefaultPayment) === 'Cash' ? 'selected' : '' }}>Cash</option>
+                                                    <option value="Mpesa" {{ old('paymentMode', $posDefaultPayment) === 'Mpesa' ? 'selected' : '' }}>Mpesa</option>
+                                                    <option value="Card" {{ old('paymentMode', $posDefaultPayment) === 'Card' ? 'selected' : '' }}>Card</option>
+                                                    <option value="Split" {{ old('paymentMode', $posDefaultPayment) === 'Split' ? 'selected' : '' }}>Split (Cash/Mpesa/Card)</option>
+                                                </select>
+                                            </div>
+                                            <div id="paymentReferenceWrap" class="form-group" style="display:none;">
+                                                <label for="payment_reference_modal">M-Pesa / Payment Reference</label>
+                                                <input type="text" id="payment_reference_modal" class="form-control" maxlength="120" placeholder="Optional reference">
+                                            </div>
+                                            <div id="splitPaymentWrap" style="display:none;">
+                                                <div class="row">
+                                                    <div class="col-xs-4">
+                                                        <div class="form-group">
+                                                            <label for="split_cash_modal">Cash</label>
+                                                            <input type="number" id="split_cash_modal" class="form-control split-payment-input" value="0" step="0.01" min="0" autocomplete="off">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-4">
+                                                        <div class="form-group">
+                                                            <label for="split_mpesa_modal">Mpesa</label>
+                                                            <input type="number" id="split_mpesa_modal" class="form-control split-payment-input" value="0" step="0.01" min="0" autocomplete="off">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-4">
+                                                        <div class="form-group">
+                                                            <label for="split_card_modal">Card</label>
+                                                            <input type="number" id="split_card_modal" class="form-control split-payment-input" value="0" step="0.01" min="0" autocomplete="off">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-xs-4">
-                                        <div class="form-group">
-                                            <label for="split_card" class="control-label">Split Card</label>
-                                            <input type="number" id="split_card" name="split_card" class="form-control split-payment-input" value="0" step="0.01" min="0" autocomplete="off">
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-default btn-flat" data-dismiss="modal">Cancel</button>
+                                            <button type="button" class="btn btn-success btn-flat" id="btn-confirm-payment">
+                                                <i class="fa fa-check"></i> Confirm Payment &amp; Save
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -571,6 +757,39 @@ Sales Transactions
 @includeIf('penjualan_detail.member')
 @includeIf('penjualan_detail.suspended')
 @includeIf('penjualan_detail.quick_add')
+
+<div class="modal fade" id="modal-quick-customer" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-user-plus"></i> Add Customer</h4>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="qc_nama">Name</label>
+                    <input type="text" id="qc_nama" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="qc_telepon">Phone</label>
+                    <input type="text" id="qc_telepon" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="qc_email">Email</label>
+                    <input type="email" id="qc_email" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="qc_alamat">Address</label>
+                    <textarea id="qc_alamat" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-save-quick-customer"><i class="fa fa-save"></i> Save &amp; Select</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Agreed sale price (when product has min/max selling price) -->
 <div class="modal fade" id="modal-agreed-price" tabindex="-1" role="dialog" aria-labelledby="modalAgreedPriceLabel">
@@ -918,6 +1137,121 @@ Sales Transactions
 
         // Track if the sale has been saved
         let saleSaved = false;
+        let saleSubmitting = false;
+        const walkInCustomer = {
+            id: {{ (int) ($walkIn->id_member ?? 0) }},
+            nama: @json($walkIn->nama ?? 'Walk-in Customer'),
+            telepon: @json($walkIn->telepon ?? ''),
+            is_walk_in: true,
+            allow_credit: {{ $walkIn->allowsCredit() ? 'true' : 'false' }},
+            outstanding: 0
+        };
+        let selectedCustomer = {
+            id: {{ (int) $posCustomerId }},
+            nama: @json($memberSelected->nama ?? 'Walk-in Customer'),
+            telepon: @json($memberSelected->telepon ?? ''),
+            is_walk_in: {{ $memberSelected->isWalkIn() ? 'true' : 'false' }},
+            allow_credit: {{ $memberSelected->allowsCredit() ? 'true' : 'false' }},
+            outstanding: 0
+        };
+
+        window.isWalkInSelected = function() {
+            return !!(selectedCustomer && (selectedCustomer.is_walk_in || parseInt(selectedCustomer.id, 10) === walkInCustomer.id));
+        };
+
+        window.paymentStatusLabel = function(status) {
+            if (status === 'partial') return 'PARTIALLY PAID';
+            if (status === 'credit') return 'CREDIT / UNPAID';
+            return 'PAID';
+        };
+
+        window.applyCustomerSelection = function(customer) {
+            selectedCustomer = customer;
+            window.selectedCustomer = customer;
+            $('#id_member').val(customer.id);
+            if (isWalkInSelected() && !customer.allow_credit) {
+                $('#diterima').data('userTouched', false);
+            }
+            loadForm($('#diskon').val());
+        }
+
+        function initCustomerSelector() {
+            const $sel = $('#customer_selector');
+            if (!$sel.length || typeof $sel.select2 !== 'function') {
+                return;
+            }
+            $sel.select2({
+                width: '100%',
+                placeholder: 'Search customer',
+                allowClear: false,
+                dropdownParent: $('body'),
+                dropdownCssClass: 'select2-customer-dropdown',
+                ajax: {
+                    url: '{{ route('customers.search') }}',
+                    dataType: 'json',
+                    delay: 200,
+                    data: function (params) {
+                        return { q: params.term || '' };
+                    },
+                    processResults: function (data) {
+                        return { results: data.results || [] };
+                    }
+                }
+            });
+            const option = new Option(selectedCustomer.nama, selectedCustomer.id, true, true);
+            $sel.append(option).trigger('change.select2');
+            $sel.on('select2:select', function (e) {
+                const d = e.params.data;
+                window.applyCustomerSelection({
+                    id: d.id,
+                    nama: d.nama || d.text,
+                    telepon: d.telepon || '',
+                    is_walk_in: !!d.is_walk_in,
+                    allow_credit: !!d.allow_credit,
+                    outstanding: d.outstanding || 0
+                });
+            });
+        }
+
+        initCustomerSelector();
+        window.applyCustomerSelection(selectedCustomer);
+
+        $('#btn-quick-add-customer').on('click', function () {
+            $('#qc_nama, #qc_telepon, #qc_email, #qc_alamat').val('');
+            $('#modal-quick-customer').modal('show');
+        });
+
+        $('#btn-save-quick-customer').on('click', function () {
+            const nama = $.trim($('#qc_nama').val());
+            if (!nama) {
+                alert('Customer name is required.');
+                $('#qc_nama').focus();
+                return;
+            }
+            $.post('{{ route('customers.quick-store') }}', {
+                _token: $('meta[name="csrf-token"]').attr('content'),
+                nama: nama,
+                telepon: $('#qc_telepon').val(),
+                email: $('#qc_email').val(),
+                alamat: $('#qc_alamat').val()
+            }).done(function (res) {
+                const c = res.customer;
+                window.applyCustomerSelection({
+                    id: c.id_member || c.id,
+                    nama: c.nama,
+                    telepon: c.telepon,
+                    is_walk_in: false,
+                    allow_credit: !!c.allow_credit,
+                    outstanding: c.outstanding || 0
+                });
+                const option = new Option(c.nama, c.id_member || c.id, true, true);
+                $('#customer_selector').append(option).trigger('change.select2');
+                $('#modal-quick-customer').modal('hide');
+            }).fail(function (xhr) {
+                const msg = (xhr.responseJSON && (xhr.responseJSON.message || (xhr.responseJSON.errors && xhr.responseJSON.errors.nama && xhr.responseJSON.errors.nama[0]))) || 'Unable to save customer';
+                alert(msg);
+            });
+        });
 
         // Cleanup incomplete sale when navigating away (beforeunload)
         $(window).on('beforeunload', function() {
@@ -1025,8 +1359,10 @@ Sales Transactions
         });
 
         let diterimaLoadTimer = null;
-        $('#diterima').on('input', function () {
-            $(this).data('userTouched', true);
+        $(document).on('input', '#diterima_modal', function () {
+            $('#diterima').data('userTouched', true).val($(this).val());
+            copyPayModalToForm();
+            syncPaymentStatusFromAmount();
             if (diterimaLoadTimer) {
                 clearTimeout(diterimaLoadTimer);
             }
@@ -1084,8 +1420,33 @@ Sales Transactions
 
         $('.btn-simpan').on('click', function(e) {
             e.preventDefault();
-            if (validateForm()) {
-                $('.form-penjualan').submit();
+            if (!validateForm(true)) {
+                return;
+            }
+            openAmountReceivedModal();
+        });
+
+        $('#btn-confirm-payment').on('click', function () {
+            copyPayModalToForm();
+            if (!validateForm()) {
+                return;
+            }
+            $('#modal-amount-received').modal('hide');
+            $('.form-penjualan').submit();
+        });
+
+        $('#diterima_modal').on('keydown', function (e) {
+            if (e.key === 'Enter' || e.which === 13) {
+                e.preventDefault();
+                $('#btn-confirm-payment').click();
+            }
+        });
+
+        $('#modal-amount-received').on('shown.bs.modal', function () {
+            const field = document.getElementById('diterima_modal');
+            if (field) {
+                field.focus();
+                field.select();
             }
         });
 
@@ -1136,11 +1497,17 @@ Sales Transactions
         // Update form submit handler to mark sale as saved and validate
         $('.form-penjualan').off('submit').on('submit', function(e) {
             e.preventDefault();
+            if (saleSubmitting) {
+                return false;
+            }
+            copyPayModalToForm();
             
             // Validate before submitting
             if (!validateForm()) {
                 return false;
             }
+            saleSubmitting = true;
+            $('.btn-simpan').prop('disabled', true);
             
             // Get form data and log payment mode
             var formData = $(this).serialize();
@@ -1171,6 +1538,8 @@ Sales Transactions
                         errorMessage = xhr.responseJSON.errors[Object.keys(xhr.responseJSON.errors)[0]][0];
                     }
                     alert(errorMessage);
+                    saleSubmitting = false;
+                    $('.btn-simpan').prop('disabled', false);
                     return;
                 }
             });
@@ -1579,7 +1948,8 @@ Sales Transactions
                     return '<div class="text-center" style="padding: 8px 12px;">No product found.<br><button type="button" class="btn btn-warning btn-xs btn-flat js-open-quick-add-from-search" style="margin-top: 6px;"><i class="fa fa-plus"></i> Quick Add this item</button></div>';
                 }
             },
-            dropdownParent: $('body'), // Make dropdown appear in body for better z-index handling
+            dropdownParent: $('body'),
+            dropdownCssClass: 'select2-product-dropdown',
             ajax: {
                 url: '{{ route('produk.list') }}',
                 dataType: 'json',
@@ -1733,8 +2103,15 @@ Sales Transactions
     function pilihMember(id, kode) {
         $('#id_member').val(id);
         $('#kode_member').val(kode);
-        $('#diskon').val('{{ $diskon }}');
-        loadForm($('#diskon').val());
+        if (typeof window.applyCustomerSelection === 'function') {
+            window.applyCustomerSelection({
+                id: id,
+                nama: kode,
+                is_walk_in: false,
+                allow_credit: true,
+                outstanding: 0
+            });
+        }
         hideMember();
     }
 
@@ -1860,11 +2237,14 @@ Sales Transactions
             let paymentMode = $('#paymentMode').val();
             if (!paymentMode || paymentMode === '') {
                 alert('Please select a payment mode before completing the sale.');
-                $('#paymentMode').focus();
+                $('#paymentMode_modal').focus();
                 return false;
             }
 
             const due = parseFloat($('#bayar').val()) || 0;
+            const received = parseFloat($('#diterima').val()) || 0;
+            const cust = window.selectedCustomer || {};
+            const walkInBlocksCredit = typeof window.isWalkInSelected === 'function' && window.isWalkInSelected() && !cust.allow_credit;
             if (paymentMode === 'Split') {
                 const splitCash = Math.max(0, parseFloat($('#split_cash').val()) || 0);
                 const splitMpesa = Math.max(0, parseFloat($('#split_mpesa').val()) || 0);
@@ -1874,24 +2254,96 @@ Sales Transactions
                 const splitTotal = splitCash + splitMpesa + splitCard;
                 if (methodsUsed < 2) {
                     alert('Split payment requires at least two payment methods with amounts greater than zero.');
-                    $('#split_cash').focus();
+                    $('#split_cash_modal').focus();
                     return false;
                 }
-                if (due > 0.01 && splitTotal + 0.009 < due) {
-                    alert('Split total is less than total payable (Ksh ' + due.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ').');
-                    $('#split_cash').focus();
+                if (walkInBlocksCredit && due > 0.01 && splitTotal + 0.009 < due) {
+                    alert('Walk-in Customer cannot buy on credit. Split total must cover the full amount payable.');
+                    $('#split_cash_modal').focus();
                     return false;
                 }
             }
-            const received = parseFloat($('#diterima').val()) || 0;
-            if (due > 0.01 && received + 0.009 < due) {
-                alert('Amount received is less than the total payable (Ksh ' + due.toLocaleString('en-US', { maximumFractionDigits: 2 }) + '). Enter the correct amount received.');
-                $('#diterima').focus();
+            if (received < 0) {
+                alert('Amount paid cannot be negative.');
+                $('#diterima_modal').focus();
+                return false;
+            }
+            if (walkInBlocksCredit && due > 0.01 && received + 0.009 < due) {
+                alert('Walk-in Customer cannot buy on credit. Enter the full amount received.');
+                $('#diterima_modal').focus();
                 return false;
             }
         }
         
         return true;
+    }
+
+    function detectPaymentStatus(due, paid) {
+        due = parseFloat(due) || 0;
+        paid = parseFloat(paid) || 0;
+        if (paid + 0.009 >= due) {
+            return 'paid';
+        }
+        if (paid > 0.009) {
+            return 'partial';
+        }
+        return 'credit';
+    }
+
+    function syncPaymentStatusFromAmount() {
+        const due = parseFloat($('#bayar').val()) || parseFloat($('#total').val()) || 0;
+        const paid = parseFloat($('#diterima').val()) || 0;
+        const status = detectPaymentStatus(due, paid);
+        $('#payment_status').val(status);
+        const label = typeof window.paymentStatusLabel === 'function'
+            ? window.paymentStatusLabel(status)
+            : (status === 'partial' ? 'PARTIALLY PAID' : (status === 'credit' ? 'CREDIT / UNPAID' : 'PAID'));
+        const $label = $('#payment_status_label');
+        $label.val(label)
+            .removeClass('is-paid is-partial is-credit')
+            .addClass(status === 'partial' ? 'is-partial' : (status === 'credit' ? 'is-credit' : 'is-paid'));
+        const balance = Math.max(0, due - paid);
+        if (paid - due > 0.009) {
+            $('#balance_display').val('Change: Ksh ' + (paid - due).toLocaleString('en-US', { maximumFractionDigits: 2 }));
+        } else {
+            $('#balance_display').val('Ksh ' + balance.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+        }
+        return status;
+    }
+    window.detectPaymentStatus = detectPaymentStatus;
+
+    function copyPayModalToForm() {
+        if ($('#diterima_modal').length) {
+            $('#diterima').val($('#diterima_modal').val());
+        }
+        if ($('#paymentMode_modal').length) {
+            $('#paymentMode').val($('#paymentMode_modal').val() || 'Cash');
+        }
+        if ($('#payment_reference_modal').length) {
+            $('#payment_reference').val($('#payment_reference_modal').val());
+        }
+        $('#split_cash').val($('#split_cash_modal').val() || 0);
+        $('#split_mpesa').val($('#split_mpesa_modal').val() || 0);
+        $('#split_card').val($('#split_card_modal').val() || 0);
+    }
+
+    function openAmountReceivedModal() {
+        const due = parseFloat($('#bayar').val()) || parseFloat($('#total').val()) || 0;
+        const customerName = (window.selectedCustomer && window.selectedCustomer.nama) || 'Walk-in Customer';
+        $('#pay_modal_customer').text(customerName);
+        $('#pay_modal_total').text($('#bayarrp').val() || ('Ksh ' + due.toLocaleString('en-US', { maximumFractionDigits: 2 })));
+        $('#diterima').data('userTouched', false);
+        $('#diterima_modal').val(due > 0 ? due.toFixed(2) : '0');
+        $('#diterima').val($('#diterima_modal').val());
+        if (!$('#paymentMode_modal').val()) {
+            $('#paymentMode_modal').val('Cash');
+        }
+        $('#paymentMode').val($('#paymentMode_modal').val() || 'Cash');
+        copyPayModalToForm();
+        toggleSplitPaymentFields();
+        $('#paymentReferenceWrap').toggle($('#paymentMode_modal').val() === 'Mpesa');
+        syncPaymentStatusFromAmount();
+        $('#modal-amount-received').modal('show');
     }
 
     function loadForm(diskon = 0) {
@@ -1949,14 +2401,18 @@ Sales Transactions
         if (typeof loadForm.lastFinalTotal === 'undefined') {
             loadForm.lastFinalTotal = null;
         }
+        const currentPaid = parseFloat($('#diterima').val()) || 0;
         if (loadForm.lastFinalTotal !== null && Math.abs(finalTotal - loadForm.lastFinalTotal) > 0.009) {
-            $('#diterima').data('userTouched', false);
+            if (Math.abs(currentPaid - loadForm.lastFinalTotal) <= 0.009) {
+                $('#diterima').data('userTouched', false);
+            }
         }
         loadForm.lastFinalTotal = finalTotal;
         if (!$('#diterima').data('userTouched')) {
             $('#diterima').val(amountReceived);
         }
         recalculateSplitPaymentReceived(false);
+        syncPaymentStatusFromAmount();
 
         let url = `{{ route('transaksi.loadform', [':diskon', ':total', ':diterima', ':tax', ':subtotal']) }}`;
         const diterimaForServer = parseFloat($('#diterima').val()) || 0;
@@ -1980,14 +2436,15 @@ Sales Transactions
                 const diterimaValue = parseFloat($('#diterima').val()) || 0;
                 const due = parseFloat(response.bayar) || 0;
                 const changeValue = diterimaValue - due;
+                const balance = Math.max(0, due - diterimaValue);
+                syncPaymentStatusFromAmount();
 
                 if (changeValue > 0.009) {
                     $('.tampil-bayar').text('Return: Ksh '+ response.kembalirp);
                     $('.tampil-terbilang').text(response.kembali_terbilang);
                 } else if (changeValue < -0.009) {
-                    const bal = due - diterimaValue;
-                    $('.tampil-bayar').text('Balance due: Ksh ' + bal.toLocaleString('en-US', { maximumFractionDigits: 0 }));
-                    $('.tampil-terbilang').text('Amount received is less than total payable.');
+                    $('.tampil-bayar').text('Balance due: Ksh ' + balance.toLocaleString('en-US', { maximumFractionDigits: 0 }));
+                    $('.tampil-terbilang').text(((window.selectedCustomer && window.selectedCustomer.nama) || 'Customer') + ' — outstanding Ksh ' + balance.toLocaleString('en-US', { maximumFractionDigits: 0 }));
                 } else {
                     $('.tampil-bayar').text('Pay: Ksh '+ response.bayarrp);
                     $('.tampil-terbilang').text(response.terbilang);
@@ -2000,26 +2457,35 @@ Sales Transactions
     }
 
     function recalculateSplitPaymentReceived(markTouched = true) {
-        if ($('#paymentMode').val() !== 'Split') {
+        const mode = $('#paymentMode_modal').val() || $('#paymentMode').val();
+        if (mode !== 'Split') {
             return;
         }
-        const splitCash = Math.max(0, parseFloat($('#split_cash').val()) || 0);
-        const splitMpesa = Math.max(0, parseFloat($('#split_mpesa').val()) || 0);
-        const splitCard = Math.max(0, parseFloat($('#split_card').val()) || 0);
+        const splitCash = Math.max(0, parseFloat($('#split_cash_modal').val()) || 0);
+        const splitMpesa = Math.max(0, parseFloat($('#split_mpesa_modal').val()) || 0);
+        const splitCard = Math.max(0, parseFloat($('#split_card_modal').val()) || 0);
         const splitTotal = splitCash + splitMpesa + splitCard;
+        $('#split_cash').val(splitCash);
+        $('#split_mpesa').val(splitMpesa);
+        $('#split_card').val(splitCard);
         $('#diterima').val(splitTotal.toFixed(2));
+        $('#diterima_modal').val(splitTotal.toFixed(2));
         if (markTouched) {
             $('#diterima').data('userTouched', true);
+        }
+        if (typeof syncPaymentStatusFromAmount === 'function') {
+            syncPaymentStatusFromAmount();
         }
     }
 
     function toggleSplitPaymentFields() {
-        const isSplit = $('#paymentMode').val() === 'Split';
+        const isSplit = ($('#paymentMode_modal').val() || $('#paymentMode').val()) === 'Split';
         $('#splitPaymentWrap').toggle(isSplit);
         if (isSplit) {
             recalculateSplitPaymentReceived(false);
         } else {
             $('.split-payment-input').val('0');
+            $('#split_cash, #split_mpesa, #split_card').val('0');
         }
     }
 </script>
@@ -2044,12 +2510,18 @@ Sales Transactions
         });
 
         toggleSplitPaymentFields();
-        $('#paymentMode').on('change', function () {
+        $('#paymentMode_modal').on('change', function () {
+            $('#paymentMode').val($(this).val() || 'Cash');
             toggleSplitPaymentFields();
+            const mode = $(this).val();
+            $('#paymentReferenceWrap').toggle(mode === 'Mpesa');
+            copyPayModalToForm();
             loadForm($('#diskon').val());
         });
+        $('#paymentReferenceWrap').toggle($('#paymentMode_modal').val() === 'Mpesa');
         $('.split-payment-input').on('input', function () {
             recalculateSplitPaymentReceived();
+            copyPayModalToForm();
             loadForm($('#diskon').val());
         });
     });

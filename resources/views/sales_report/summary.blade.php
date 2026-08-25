@@ -75,6 +75,41 @@
                 </div>
 
                 <div class="row">
+                    <div class="col-sm-3">
+                        <div class="small-box bg-yellow">
+                            <div class="inner">
+                                <h4>Ksh {{ format_uang($credit['total_credit_sales'] ?? 0) }}</h4>
+                                <p>Total Credit Sales</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="small-box bg-red">
+                            <div class="inner">
+                                <h4>Ksh {{ format_uang($credit['total_outstanding'] ?? 0) }}</h4>
+                                <p>Total Outstanding</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="small-box bg-green">
+                            <div class="inner">
+                                <h4>Ksh {{ format_uang($credit['total_payments_received'] ?? 0) }}</h4>
+                                <p>Payments Received</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="small-box bg-aqua">
+                            <div class="inner">
+                                <h4>{{ $credit['customers_with_outstanding'] ?? 0 }}</h4>
+                                <p>Customers With Outstanding</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
                     <div class="col-lg-12">
                         <table class="table table-stiped table-bordered table-hover">
                             <thead>

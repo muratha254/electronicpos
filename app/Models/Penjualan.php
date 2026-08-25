@@ -26,6 +26,38 @@ class Penjualan extends Model
     {
         return $this->hasOne(Member::class, 'id_member', 'id_member');
     }
+
+    public function customerPayments()
+    {
+        return $this->hasMany(CustomerPayment::class, 'id_penjualan', 'id_penjualan');
+    }
+
+    public function details()
+    {
+        return $this->hasMany(PenjualanDetail::class, 'id_penjualan', 'id_penjualan');
+    }
+
+    public function paidAmount(): float
+    {
+        return max(0, (float) ($this->diterima ?? 0));
+    }
+
+    public function outstandingAmount(): float
+    {
+        return round(max(0, (float) ($this->bayar ?? 0) - $this->paidAmount()), 2);
+    }
+
+    public function resolvedPaymentStatus(): string
+    {
+        if (Schema::hasColumn('penjualan', 'payment_status') && !empty($this->payment_status)) {
+            return (string) $this->payment_status;
+        }
+
+        return \App\Services\CustomerCreditService::statusFromAmounts(
+            (float) ($this->bayar ?? 0),
+            $this->paidAmount()
+        );
+    }
    
 
     public function user()

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use App\Models\Setting;
 use App\Services\SalesItemProfitReport;
+use App\Services\CustomerCreditService;
 
 class SalesReportController extends Controller
 {
@@ -78,6 +79,11 @@ class SalesReportController extends Controller
             $end->format('Y-m-d')
         );
 
+        $credit = app(CustomerCreditService::class)->creditReportSummary(
+            $start->format('Y-m-d'),
+            $end->format('Y-m-d')
+        );
+
         return view('sales_report.summary', [
             'reportRows' => $report['rows'],
             'totalQtySold' => $report['totals']['qty_sold'],
@@ -87,6 +93,7 @@ class SalesReportController extends Controller
             'endDate' => $endDate,
             'start' => $start,
             'end' => $end,
+            'credit' => $credit,
         ]);
     }
 
@@ -161,9 +168,14 @@ class SalesReportController extends Controller
                 'date' => $saleDate,
                 'date_formatted' => Carbon::parse($sale->created_at)->format('F d, Y'),
                 'receipt_no' => $sale->receiptno,
-                'customer' => $sale->member->nama ?? 'Walk-in',
+                'customer' => $sale->member->nama ?? 'Walk-in Customer',
                 'payment_method' => $sale->payment_method ?? 'Cash',
                 'amount' => $sale->bayar,
+                'paid' => $sale->diterima,
+                'balance' => max(0, (float) $sale->bayar - (float) $sale->diterima),
+                'payment_status' => \App\Services\CustomerCreditService::statusLabel(
+                    method_exists($sale, 'resolvedPaymentStatus') ? $sale->resolvedPaymentStatus() : null
+                ),
                 'cashier' => $sale->user->name ?? 'N/A',
                 'cash_on_hand' => $firstTransactionOfDay ? $dayCashOnHand : null,
                 'is_first_of_day' => $firstTransactionOfDay
@@ -290,9 +302,14 @@ class SalesReportController extends Controller
                 'date' => $saleDate,
                 'date_formatted' => Carbon::parse($sale->created_at)->format('F d, Y'),
                 'receipt_no' => $sale->receiptno,
-                'customer' => $sale->member->nama ?? 'Walk-in',
+                'customer' => $sale->member->nama ?? 'Walk-in Customer',
                 'payment_method' => $sale->payment_method ?? 'Cash',
                 'amount' => $sale->bayar,
+                'paid' => $sale->diterima,
+                'balance' => max(0, (float) $sale->bayar - (float) $sale->diterima),
+                'payment_status' => \App\Services\CustomerCreditService::statusLabel(
+                    method_exists($sale, 'resolvedPaymentStatus') ? $sale->resolvedPaymentStatus() : null
+                ),
                 'cashier' => $sale->user->name ?? 'N/A',
                 'cash_on_hand' => $firstTransactionOfDay ? $dayCashOnHand : null,
                 'is_first_of_day' => $firstTransactionOfDay
@@ -467,9 +484,14 @@ class SalesReportController extends Controller
                 'date' => $saleDate,
                 'date_formatted' => Carbon::parse($sale->created_at)->format('F d, Y'),
                 'receipt_no' => $sale->receiptno,
-                'customer' => $sale->member->nama ?? 'Walk-in',
+                'customer' => $sale->member->nama ?? 'Walk-in Customer',
                 'payment_method' => $sale->payment_method ?? 'Cash',
                 'amount' => $sale->bayar,
+                'paid' => $sale->diterima,
+                'balance' => max(0, (float) $sale->bayar - (float) $sale->diterima),
+                'payment_status' => \App\Services\CustomerCreditService::statusLabel(
+                    method_exists($sale, 'resolvedPaymentStatus') ? $sale->resolvedPaymentStatus() : null
+                ),
                 'cashier' => $sale->user->name ?? 'N/A',
                 'cash_on_hand' => $firstTransactionOfDay ? $dayCashOnHand : null,
                 'is_first_of_day' => $firstTransactionOfDay

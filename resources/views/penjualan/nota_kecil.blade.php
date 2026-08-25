@@ -177,6 +177,10 @@
     <div class="receipt-meta">
         <p>Date: {{ $saleDate->format('d-m-Y') }}</p>
         <p>No: {{ $penjualan->receiptno }}</p>
+        <p>Customer: {{ $customerName !== '' ? $customerName : 'Walk-in Customer' }}</p>
+        @if($customerName !== '' && strcasecmp($customerName, 'Walk-in Customer') !== 0 && $customerPhone !== '' && strtoupper($customerPhone) !== 'N/A')
+            <p>Phone: {{ $customerPhone }}</p>
+        @endif
     </div>
 
     <p class="receipt-divider">===================================</p>
@@ -221,6 +225,18 @@
         <tr>
             <td><strong>TOTAL</strong></td>
             <td class="text-right"><strong>{{ format_uang($receiptPayable) }}</strong></td>
+        </tr>
+        <tr>
+            <td>Paid</td>
+            <td class="text-right">{{ format_uang($receiptPaid) }}</td>
+        </tr>
+        <tr>
+            <td>Balance</td>
+            <td class="text-right">{{ format_uang($receiptBalance) }}</td>
+        </tr>
+        <tr>
+            <td>Status</td>
+            <td class="text-right"><strong>{{ strtoupper($receiptPaymentStatus) }}</strong></td>
         </tr>
     </table>
 

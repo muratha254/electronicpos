@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Schema;
 use Yajra\DataTables\Facades\DataTables;
 use App\Services\PosSaleReturnService;
 use App\Services\SalesItemProfitReport;
+use App\Services\CustomerCreditService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -1137,6 +1138,7 @@ class PenjualanController extends Controller
         if (Schema::hasColumn('penjualan', 'sales_channel')) {
             $penjualan->sales_channel = 'direct';
         }
+        $this->assignDefaultCustomer($penjualan);
         $penjualan->save();
 
         session(['id_penjualan' => $penjualan->id_penjualan]);
@@ -1198,6 +1200,7 @@ class PenjualanController extends Controller
         if (Schema::hasColumn('penjualan', 'sales_channel')) {
             $penjualan->sales_channel = 'direct';
         }
+        $this->assignDefaultCustomer($penjualan);
         $penjualan->save();
 
         session(['id_penjualan' => $penjualan->id_penjualan]);
@@ -1233,6 +1236,7 @@ class PenjualanController extends Controller
         if (Schema::hasColumn('penjualan', 'sales_channel')) {
             $penjualan->sales_channel = 'direct';
         }
+        $this->assignDefaultCustomer($penjualan);
         $penjualan->save();
 
         session(['id_penjualan' => $penjualan->id_penjualan]);
@@ -1367,8 +1371,26 @@ class PenjualanController extends Controller
             }
         }
 
-        $penjualan = Penjualan::findOrFail($request->id_penjualan);
-        $penjualan->id_member = $request->id_member ?? null;
+        $existingSale = Penjualan::findOrFail($request->id_penjualan);
+        if (Schema::hasColumn('penjualan', 'status') && $existingSale->status === 'completed') {
+            if ($request->ajax()) {
+                return response()->json(['success' => true]);
+            }
+
+            return redirect()->route('transaksi.selesai');
+        }
+
+        $creditService = app(CustomerCreditService::class);
+        $customer = $creditService->resolveCustomer($request->filled('id_member') ? (int) $request->id_member : null);
+
+        return DB::transaction(function () use ($request, $totalItem, $total, $detailCount, $creditService, $customer) {
+        $penjualan = Penjualan::where('id_penjualan', $request->id_penjualan)->lockForUpdate()->firstOrFail();
+        if (Schema::hasColumn('penjualan', 'status') && $penjualan->status === 'completed') {
+            return $request->ajax()
+                ? response()->json(['success' => true])
+                : redirect()->route('transaksi.selesai');
+        }
+        $penjualan->id_member = $customer->id_member;
         $penjualan->total_item = $totalItem;
         $penjualan->total_harga = $total;
         
@@ -1416,26 +1438,12 @@ class PenjualanController extends Controller
         $penjualan->bayar = $request->bayar ?? $total;
         $penjualan->receiptno = $request->ReceiptNo;
         $penjualan->created_at = $request->saledate2 ?? Carbon::now();
-        $penjualan->diterima = $request->diterima ?? 0;
+        $penjualan->diterima = max(0, (float) ($request->diterima ?? 0));
 
-        $amountDue = (float) ($penjualan->bayar ?? 0);
-        $received = (float) ($penjualan->diterima ?? 0);
-        if ($amountDue > 0.01 && $received + 0.009 < $amountDue) {
-            $msg = 'Amount received is less than the total payable. Enter at least Ksh '.format_uang($amountDue).' before completing the sale.';
-            if ($request->ajax()) {
-                return response()->json([
-                    'message' => $msg,
-                    'errors' => ['diterima' => [$msg]],
-                ], 422);
-            }
-
-            return redirect()->back()->withErrors(['diterima' => $msg]);
-        }
-        
         $paymentBreakdown = null;
+        $paymentMethod = 'Cash';
         // Store payment method if column exists
         if (Schema::hasColumn('penjualan', 'payment_method')) {
-            $paymentMethod = 'Cash';
             if ($request->filled('paymentMode')) {
                 $paymentMethod = $request->paymentMode;
             } elseif ($request->filled('payment_method')) {
@@ -1455,25 +1463,9 @@ class PenjualanController extends Controller
                 }));
 
                 if ($partsUsed < 2) {
-                    $msg = 'Split payment requires at least two payment methods with amounts above zero.';
-                    if ($request->ajax()) {
-                        return response()->json([
-                            'message' => $msg,
-                            'errors' => ['split_payment' => [$msg]],
-                        ], 422);
-                    }
-                    return redirect()->back()->withErrors(['split_payment' => $msg]);
-                }
-
-                if ($amountDue > 0.01 && $splitTotal + 0.009 < $amountDue) {
-                    $msg = 'Split payment total is less than the total payable. Enter at least Ksh '.format_uang($amountDue).'.';
-                    if ($request->ajax()) {
-                        return response()->json([
-                            'message' => $msg,
-                            'errors' => ['split_payment' => [$msg]],
-                        ], 422);
-                    }
-                    return redirect()->back()->withErrors(['split_payment' => $msg]);
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'split_payment' => ['Split payment requires at least two payment methods with amounts above zero.'],
+                    ]);
                 }
 
                 $paymentBreakdown = [
@@ -1501,6 +1493,13 @@ class PenjualanController extends Controller
         } else {
             \Log::warning('payment_method column does not exist in penjualan table');
         }
+
+        $amountDue = (float) ($penjualan->bayar ?? 0);
+        $received = (float) ($penjualan->diterima ?? 0);
+        $paymentStatusInput = (string) $request->input('payment_status', CustomerCreditService::statusFromAmounts($amountDue, $received));
+        $checkout = $creditService->validateCheckoutPayment($customer, $amountDue, $received, $paymentStatusInput);
+        $penjualan->diterima = $checkout['paid'];
+        $creditService->applySalePaymentStatus($penjualan, min($checkout['paid'], $amountDue));
 
         if (Schema::hasColumn('penjualan', 'sales_channel')) {
             $channel = 'direct';
@@ -1628,13 +1627,9 @@ class PenjualanController extends Controller
         
         if (!empty($outOfStockItems)) {
             $errorMessage = "Cannot complete sale. Insufficient stock for the following products:\n" . implode("\n", $outOfStockItems);
-            if ($request->ajax()) {
-                return response()->json([
-                    'message' => $errorMessage,
-                    'errors' => ['stock' => $outOfStockItems]
-                ], 422);
-            }
-            return redirect()->back()->withErrors(['stock' => $errorMessage]);
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'stock' => $outOfStockItems,
+            ]);
         }
         
         // Group by supplier after stock validation
@@ -1749,11 +1744,22 @@ class PenjualanController extends Controller
             ]);
         }
 
+        $creditService->recordInitialSalePayments(
+            $penjualan->fresh(),
+            $customer,
+            (float) $penjualan->diterima,
+            $paymentMethod ?? 'Cash',
+            $request->input('payment_reference'),
+            $paymentBreakdown,
+            'sale-'.$penjualan->id_penjualan
+        );
+
         if ($request->ajax()) {
             return response()->json(['success' => true]);
         }
     
         return redirect()->route('transaksi.selesai');
+        });
     }
 
     public function suspend(Request $request)
@@ -2171,10 +2177,21 @@ class PenjualanController extends Controller
         }
     }
 
+    protected function assignDefaultCustomer(Penjualan $penjualan): void
+    {
+        if (!Schema::hasColumn('penjualan', 'id_member')) {
+            return;
+        }
+        $walkIn = app(CustomerCreditService::class)->ensureWalkInCustomer();
+        $penjualan->id_member = $walkIn->id_member;
+    }
+
     protected function resolveAccountAllocationsForSale(Penjualan $penjualan): array
     {
         $paymentMethod = (string) ($penjualan->payment_method ?? 'Cash');
-        $total = (float) ($penjualan->bayar ?? 0);
+        $due = (float) ($penjualan->bayar ?? 0);
+        $received = (float) ($penjualan->diterima ?? 0);
+        $creditAmount = $received > $due + 0.009 ? $due : max(0, $received);
         $allocations = [];
 
         if (
@@ -2188,17 +2205,15 @@ class PenjualanController extends Controller
                 'Mpesa' => max(0, (float) ($breakdown['mpesa'] ?? 0)),
                 'Card' => max(0, (float) ($breakdown['card'] ?? 0)),
             ];
-            $allocationSum = array_sum($allocations);
-            if ($total > 0.009 && $allocationSum > 0.009 && abs($allocationSum - $total) > 0.02) {
-                $factor = $total / $allocationSum;
-                foreach ($allocations as $name => $amount) {
-                    $allocations[$name] = round($amount * $factor, 2);
-                }
-            }
+
             return $allocations;
         }
 
-        $allocations[$paymentMethod] = $total;
+        if ($creditAmount <= 0.009) {
+            return [];
+        }
+
+        $allocations[$paymentMethod] = $creditAmount;
         return $allocations;
     }
 
@@ -2215,20 +2230,44 @@ class PenjualanController extends Controller
         // Deduct sale amount from corresponding account if sale was completed
         if ($penjualan && Schema::hasColumn('penjualan', 'status') && $penjualan->status === 'completed') {
             try {
-                $accountAllocations = $this->resolveAccountAllocationsForSale($penjualan);
-                foreach ($accountAllocations as $accountName => $amount) {
-                    if ($amount <= 0.009) {
-                        continue;
+                if (\App\Models\CustomerPayment::tableReady()) {
+                    $payments = \App\Models\CustomerPayment::where('id_penjualan', $penjualan->id_penjualan)->get();
+                    if ($payments->isNotEmpty()) {
+                        foreach ($payments as $payment) {
+                            app(CustomerCreditService::class)->reverseAccount(
+                                (string) $payment->payment_method,
+                                (float) $payment->amount
+                            );
+                        }
+                    } else {
+                        $accountAllocations = $this->resolveAccountAllocationsForSale($penjualan);
+                        foreach ($accountAllocations as $accountName => $amount) {
+                            if ($amount <= 0.009) {
+                                continue;
+                            }
+                            $account = Account::getByName($accountName);
+                            if ($account) {
+                                $account->deductAmount($amount);
+                            }
+                        }
                     }
-                    $account = Account::getByName($accountName);
-                    if ($account) {
-                        $account->deductAmount($amount);
-                        \Log::info('Sale amount deducted from account:', [
-                            'account' => $accountName,
-                            'amount' => $amount,
-                            'new_balance' => $account->balance,
-                            'penjualan_id' => $penjualan->id_penjualan
-                        ]);
+                    \App\Models\CustomerPayment::where('id_penjualan', $penjualan->id_penjualan)->delete();
+                } else {
+                    $accountAllocations = $this->resolveAccountAllocationsForSale($penjualan);
+                    foreach ($accountAllocations as $accountName => $amount) {
+                        if ($amount <= 0.009) {
+                            continue;
+                        }
+                        $account = Account::getByName($accountName);
+                        if ($account) {
+                            $account->deductAmount($amount);
+                            \Log::info('Sale amount deducted from account:', [
+                                'account' => $accountName,
+                                'amount' => $amount,
+                                'new_balance' => $account->balance,
+                                'penjualan_id' => $penjualan->id_penjualan
+                            ]);
+                        }
                     }
                 }
             } catch (\Exception $e) {
